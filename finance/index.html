@@ -1,1 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ecolife System | Finance</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 
+:root{
+  --bg:#060D06;
+  --bg-card:#0C160C;
+  --bg-input:#0F1A0F;
+  --sidebar-bg:#080F08;
+  --topbar-bg:#0A120A;
+  --green:#00E676;
+  --green-dim:#00C853;
+  --green-glow:rgba(0,230,118,0.08);
+  --green-border:rgba(0,230,118,0.18);
+  --green-border-strong:rgba(0,230,118,0.35);
+  --white:#E8F5E9;
+  --gray:#6B8F71;
+  --gray-dim:#3D5E42;
+  --text:#C8E6C9;
+  --text-dim:#8BAD8F;
+  --error:#FF5252;
+  --sidebar-w:240px;
+}
+
+html,body{height:100%;font-family:'Inter',sans-serif;color:var(--text);background:var(--bg)}
+
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 10% 10%,rgba(0,230,118,0.05) 0%,transparent 50%),radial-gradient(ellipse at 90% 90%,rgba(0,200,83,0.06) 0%,transparent 50%);pointer-events:none;z-index:0}
+body::after{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,230,118,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(0,230,118,0.02) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:var(--sidebar-bg);border-right:1px solid var(--green-border);display:flex;flex-direction:column;z-index:100;transition:transform 0.3s}
+.sidebar-brand{padding:22px 20px 18px;border-bottom:1px solid var(--green-border);display:flex;align-items:center;gap:12px}
+.sidebar-brand img{width:38px;height:38px;border-radius:50%;object-fit:cover;border:1.5px solid var(--green-border-strong);flex-shrink:0;box-shadow:0 0 12px rgba(0,230,118,0.15)}
+.brand-text{font-family:'Montserrat',sans-serif;font-weight:800;font-size:14px;color:var(--green);letter-spacing:0.06em;line-height:1.2}
+.brand-text span{display:block;font-weight:500;font-size:10px;color:var(--gray);letter-spacing:0.1em;text-transform:uppercase}
+.sidebar-nav{flex:1;padding:14px 0;overflow-y:auto}
+.nav-section-label{font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--gray-dim);padding:10px 20px 6px}
+.nav-item{display:flex;align-items:center;gap:12px;padding:10px 20px;cursor:pointer;color:var(--text-dim);font-size:15px;font-weight:500;transition:all 0.2s;border-left:2px solid transparent;text-decoration:none}
+.nav-item:hover{background:var(--green-glow);color:var(--white)}
+.nav-item.active{background:rgba(0,230,118,0.08);color:var(--green);border-left-color:var(--green)}
+.nav-icon{width:17px;height:17px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sidebar-footer{padding:14px 20px;border-top:1px solid var(--green-border)}
+.user-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.user-avatar{width:32px;height:32px;border-radius:50%;background:rgba(0,230,118,0.1);border:1px solid var(--green-border-strong);display:flex;align-items:center;justify-content:center;font-family:'Montserrat',sans-serif;font-weight:700;font-size:14px;color:var(--green);flex-shrink:0}
+.user-info{flex:1;min-width:0}
+.user-name{font-size:14px;font-weight:600;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-role{font-size:10px;color:var(--gray);letter-spacing:0.08em;text-transform:uppercase}
+.btn-signout{width:100%;padding:8px;background:rgba(255,82,82,0.06);border:1px solid rgba(255,82,82,0.15);border-radius:7px;color:rgba(255,130,130,0.7);font-family:'Inter',sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-signout:hover{background:rgba(255,82,82,0.12);border-color:rgba(255,82,82,0.3);color:#FF8A80}
+
+.topbar{position:fixed;top:0;left:var(--sidebar-w);right:0;height:60px;background:var(--topbar-bg);border-bottom:1px solid var(--green-border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;z-index:90;gap:12px}
+.topbar-left{display:flex;align-items:center;gap:14px}
+.menu-toggle{display:none;background:none;border:none;cursor:pointer;padding:6px;border-radius:6px;color:var(--gray)}
+.menu-toggle svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.page-title{font-family:'Montserrat',sans-serif;font-weight:800;font-size:16px;color:var(--white);letter-spacing:0.04em}
+.btn-print{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;background:rgba(0,230,118,0.08);color:var(--green);font-family:'Montserrat',sans-serif;font-weight:700;font-size:12px;border-radius:7px;border:1px solid var(--green-border-strong);cursor:pointer;transition:all 0.2s;letter-spacing:0.04em;text-transform:uppercase}
+.btn-print:hover{background:rgba(0,230,118,0.15)}
+.btn-print svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.main{margin-left:var(--sidebar-w);padding-top:60px;min-height:100vh;position:relative;z-index:1}
+.main-inner{padding:24px}
+
+/* FILTER CARD */
+.filter-card{background:var(--bg-card);border:1px solid var(--green-border);border-radius:10px;padding:18px 20px;margin-bottom:24px}
+.filter-card-title{font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:14px}
+.filter-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.filter-group{display:flex;flex-direction:column;gap:5px;min-width:130px}
+.filter-group label{font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.08em}
+.filter-select,.filter-date{padding:9px 12px;border:1px solid var(--green-border);border-radius:7px;font-family:'Inter',sans-serif;font-size:12.5px;color:var(--text);background:var(--bg-input);outline:none;cursor:pointer;transition:border-color 0.2s;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%236B8F71' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;padding-right:28px}
+.filter-date{background-image:none;padding-right:12px}
+.filter-select:focus,.filter-date:focus{border-color:var(--green-dim)}
+.btn-apply{padding:9px 20px;background:linear-gradient(135deg,#00C853,#00A846);color:#050D05;font-family:'Montserrat',sans-serif;font-weight:800;font-size:12px;border:none;border-radius:7px;cursor:pointer;transition:all 0.2s;white-space:nowrap;align-self:flex-end;text-transform:uppercase;letter-spacing:0.04em}
+.btn-apply:hover{background:linear-gradient(135deg,#00E676,#00C853);box-shadow:0 4px 14px rgba(0,200,83,0.3)}
+
+/* SUMMARY */
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:24px}
+.sum-card{background:var(--bg-card);border:1px solid var(--green-border);border-radius:10px;padding:16px;position:relative;overflow:hidden;transition:all 0.2s}
+.sum-card:hover{border-color:var(--green-border-strong);box-shadow:0 0 16px rgba(0,230,118,0.07)}
+.sum-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--green-dim),transparent);opacity:0.5}
+.sum-label{font-size:10px;color:var(--text-dim);font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px}
+.sum-value{font-family:'Montserrat',sans-serif;font-weight:800;font-size:24px;color:var(--white);line-height:1}
+.sum-sub{font-size:11px;color:var(--gray);margin-top:4px}
+
+/* REPORT SECTIONS */
+.report-section{background:var(--bg-card);border:1px solid var(--green-border);border-radius:12px;overflow:hidden;margin-bottom:20px}
+.report-section-header{padding:14px 20px;border-bottom:1px solid var(--green-border);display:flex;align-items:center;justify-content:space-between}
+.report-section-title{font-family:'Montserrat',sans-serif;font-weight:700;font-size:14px;color:var(--white);letter-spacing:0.04em}
+.report-count{font-size:11px;color:var(--text-dim);font-weight:500}
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:500px}
+thead th{background:rgba(0,230,118,0.04);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-dim);padding:11px 16px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--green-border)}
+tbody tr{border-bottom:1px solid rgba(0,230,118,0.06);transition:background 0.15s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--green-glow)}
+tbody td{padding:12px 16px;font-size:15px;color:var(--text);vertical-align:middle}
+.td-name{font-weight:600;color:var(--white)}
+.td-amount{font-family:'Montserrat',sans-serif;font-weight:700;color:var(--white)}
+.td-balance{font-family:'Montserrat',sans-serif;font-weight:700;color:#FF8A80}
+.td-balance.clear{color:var(--green)}
+.td-rank{font-family:'Montserrat',sans-serif;font-weight:800;font-size:14px;color:var(--green);width:32px}
+
+.progress-wrap{display:flex;align-items:center;gap:8px}
+.progress-bar-bg{flex:1;height:5px;background:rgba(0,230,118,0.1);border-radius:3px;overflow:hidden;min-width:50px}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--green-dim),var(--green));border-radius:3px;transition:width 0.4s}
+.progress-pct{font-size:11px;color:var(--text-dim);font-weight:600;white-space:nowrap}
+
+.status-badge{display:inline-block;padding:3px 10px;border-radius:100px;font-size:10px;font-weight:700;white-space:nowrap}
+.status-badge.pending{background:rgba(251,183,36,0.1);color:#FBB724;border:1px solid rgba(251,183,36,0.2)}
+.status-badge.assigned{background:rgba(59,130,246,0.1);color:#60A5FA;border:1px solid rgba(59,130,246,0.2)}
+.status-badge.completed{background:rgba(0,230,118,0.1);color:var(--green);border:1px solid rgba(0,230,118,0.2)}
+.status-badge.paid{background:rgba(0,200,83,0.15);color:#69F0AE;border:1px solid rgba(0,200,83,0.25)}
+.status-badge.completed-awaiting-verification{background:rgba(96,165,250,0.12);color:#60A5FA;border:1px solid rgba(96,165,250,0.25)}
+.status-badge.resolved{background:rgba(0,230,118,0.15);color:var(--green);border:1px solid rgba(0,230,118,0.3)}
+.status-badge.lost{background:rgba(255,82,82,0.1);color:#FF8A80;border:1px solid rgba(255,82,82,0.25)}
+.status-badge.pending-deduction{background:rgba(251,146,60,0.12);color:#FB923C;border:1px solid rgba(251,146,60,0.28)}
+.status-badge.deducted{background:rgba(192,132,252,0.12);color:#C084FC;border:1px solid rgba(192,132,252,0.28)}
+.status-badge.waived{background:rgba(148,163,184,0.12);color:#94A3B8;border:1px solid rgba(148,163,184,0.25)}
+.pagination{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-top:1px solid var(--green-border);gap:10px;flex-wrap:wrap}
+.pagination-info{font-size:12px;color:var(--text-dim)}
+.pagination-btns{display:flex;gap:6px;flex-wrap:wrap}
+.page-btn{padding:6px 12px;border:1px solid var(--green-border);border-radius:6px;font-size:12px;font-weight:600;color:var(--text-dim);background:transparent;cursor:pointer;transition:all 0.2s}
+.page-btn:hover:not(:disabled){border-color:var(--green-border-strong);color:var(--green)}
+.page-btn:disabled{opacity:0.35;cursor:not-allowed}
+.page-btn.active{background:var(--green-dim);color:#050D05;border-color:var(--green-dim)}
+.pen-actions{display:flex;gap:6px;flex-wrap:nowrap}
+.pen-btn{padding:5px 10px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;background:rgba(0,230,118,0.08);color:var(--green);border:1px solid var(--green-border-strong);transition:all 0.2s}
+.pen-btn:hover{background:rgba(0,230,118,0.16)}
+.pen-btn.waive{background:rgba(148,163,184,0.1);color:#94A3B8;border-color:rgba(148,163,184,0.3)}
+.pen-btn.waive:hover{background:rgba(148,163,184,0.2)}
+.pen-btn.pend{background:rgba(251,146,60,0.1);color:#FB923C;border-color:rgba(251,146,60,0.3)}
+.pen-btn.pend:hover{background:rgba(251,146,60,0.2)}
+
+.empty-row td{text-align:center;color:var(--gray);padding:32px;font-size:14px}
+
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:99}
+
+@media print{
+  .sidebar,.topbar,.filter-card,.sidebar-overlay,.btn-print,.menu-toggle{display:none!important}
+  .main{margin-left:0;padding-top:0;background:#fff}
+  .main-inner{padding:0}
+  body{background:#fff;color:#111}
+  .report-section{break-inside:avoid;border:1px solid #ccc;margin-bottom:16px;background:#fff}
+  .summary-grid{grid-template-columns:repeat(4,1fr)}
+  thead th{background:#f3f4f6;color:#374151}
+  tbody td{color:#111}
+  .td-name,.td-amount{color:#111}
+  .sum-value{color:#111}
+}
+
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .sidebar-overlay.show{display:block}
+  .topbar{left:0}
+  .main{margin-left:0}
+  .menu-toggle{display:flex}
+  .main-inner{padding:16px}
+  .filter-row{gap:8px}
+  .filter-group{min-width:110px}
+}
+@media print{.pagination,.pen-col-action{display:none!important}}
+</style>
+</head>
+<body>
+
+<div class="sidebar-overlay" id="overlay"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <img src="https://res.cloudinary.com/hztm3zo8/image/upload/v1782422764/FB_IMG_1781877214514_qq7dt6.jpg" alt="Ecolife">
+    <div class="brand-text">ECOLIFE <span>Operations System</span></div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+    <a class="nav-item" href="../dashboard/">
+      <svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </a>
+    <a class="nav-item" href="../bookings/">
+      <svg class="nav-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Bookings
+    </a>
+    <a class="nav-item" href="../new-booking/">
+      <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      New Booking
+    </a>
+    <div class="nav-section-label">Management</div>
+    <a class="nav-item" href="../technicians/">
+      <svg class="nav-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Technicians
+    </a>
+    <a class="nav-item" href="../earnings/">
+      <svg class="nav-icon" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      Earnings
+    </a>
+    <a class="nav-item" href="../product-sales/">
+      <svg class="nav-icon" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      Product Sales
+    </a>
+    <a class="nav-item active" href="../finance/">
+      <svg class="nav-icon" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/></svg>
+      Finance
+    </a>
+    <a class="nav-item" href="../reports/">
+      <svg class="nav-icon" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Reports
+    </a>
+    <a class="nav-item" href="../settings/">
+      <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Settings
+    </a>
+    <a class="nav-item" href="../changelog/">
+      <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Changelog
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-row">
+      <div class="user-avatar" id="userAvatar">E</div>
+      <div class="user-info">
+        <div class="user-name" id="userName">Loading...</div>
+        <div class="user-role">Admin</div>
+      </div>
+    </div>
+    <button class="btn-signout" id="signOutBtn">
+      <svg style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Sign Out
+    </button>
+  </div>
+</aside>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <button class="menu-toggle" id="menuToggle">
+      <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <span class="page-title">Finance</span>
+  </div>
+  <button class="btn-print" onclick="window.print()">Print</button>
+</div>
+
+<main class="main">
+  <div class="main-inner">
+
+    <div class="filter-card">
+      <div class="filter-card-title">Report period</div>
+      <div class="filter-row" style="margin-bottom:12px">
+        <button class="btn-apply q" data-q="today" type="button">Today</button>
+        <button class="btn-apply q" data-q="week" type="button">This Week</button>
+        <button class="btn-apply q" data-q="month" type="button">This Month</button>
+        <button class="btn-apply q" data-q="all" type="button">All Time</button>
+      </div>
+      <div class="filter-row">
+        <div class="filter-group"><label>From</label><input class="filter-date" type="date" id="fFrom"></div>
+        <div class="filter-group"><label>To</label><input class="filter-date" type="date" id="fTo"></div>
+        <div class="filter-group"><label>Report Type</label>
+          <select class="filter-select" id="fGroup"><option value="day">Daily</option><option value="week">Weekly</option><option value="month">Monthly</option></select></div>
+        <div class="filter-group"><label>Region / Branch</label>
+          <select class="filter-select" id="fBranch"><option value="all">All Branches</option><option>Nairobi</option><option>Nakuru</option><option>Eldoret</option><option>Mombasa</option><option>Kisumu</option><option>Kitale</option><option>Ecolife</option></select></div>
+        <div class="filter-group"><label>Sales Based On</label>
+          <select class="filter-select" id="fBasis"><option value="charged">Amount charged</option><option value="collected">Amount collected</option></select></div>
+        <div class="filter-group"><label>Product Sales</label>
+          <select class="filter-select" id="fProd"><option value="yes">Include approved</option><option value="no">Exclude</option></select></div>
+      </div>
+      <div id="fNote" style="font-size:12px;color:var(--text-dim);margin-top:12px;line-height:1.5"></div>
+    </div>
+
+    <div class="summary-grid">
+      <div class="sum-card"><div class="sum-label">Total Sales (KSh)</div><div class="sum-value" id="cSales">0</div><div class="sum-sub" id="cSalesSub"></div></div>
+      <div class="sum-card"><div class="sum-label">Total Allocated (KSh)</div><div class="sum-value" id="cAlloc" style="color:var(--green)">0</div><div class="sum-sub">100% of total sales</div></div>
+      <div class="sum-card"><div class="sum-label">Remaining Balance (KSh)</div><div class="sum-value" id="cRemain">0</div><div class="sum-sub">Sales less allocations</div></div>
+      <div class="sum-card"><div class="sum-label">Still Owed by Clients (KSh)</div><div class="sum-value" id="cOwed" style="color:#FF8A80">0</div><div class="sum-sub">Charged but not yet paid</div></div>
+    </div>
+
+    <div class="report-section">
+      <div class="report-section-header"><span class="report-section-title">Allocation Breakdown</span><span class="report-count" id="bRange"></span></div>
+      <div class="table-scroll"><table style="min-width:560px">
+        <thead><tr><th>Department</th><th>Share</th><th>Allocation (KSh)</th><th style="width:34%">Distribution</th></tr></thead>
+        <tbody id="bBody"></tbody>
+      </table></div>
+    </div>
+
+    <div class="report-section">
+      <div class="report-section-header"><span class="report-section-title" id="rTitle">Daily Financial Report</span><span class="report-count" id="rCount"></span></div>
+      <div style="padding:12px 20px 0"><button class="btn-apply" id="csvBtn" type="button" style="background:rgba(0,230,118,0.08);color:#00E676;border:1px solid rgba(0,230,118,0.35)">Download CSV</button></div>
+      <div class="table-scroll"><table style="min-width:1000px">
+        <thead id="rHead"></thead>
+        <tbody id="rBody"><tr class="empty-row"><td colspan="9">Loading...</td></tr></tbody>
+      </table></div>
+      <div class="pagination"><span class="pagination-info" id="rInfo"></span><div class="pagination-btns" id="rBtns"></div></div>
+    </div>
+
+    <div class="report-section">
+      <div class="report-section-header"><span class="report-section-title">Monthly History</span><span class="report-count">All recorded months</span></div>
+      <div class="table-scroll"><table style="min-width:1000px">
+        <thead id="hHead"></thead>
+        <tbody id="hBody"><tr class="empty-row"><td colspan="9">Loading...</td></tr></tbody>
+      </table></div>
+    </div>
+
+  </div>
+</main>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
+  import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBxi76PxDat-G5bjcUQ2MmPe0mGcTE-izs",
+    authDomain: "ecolife-system-ff2d6.firebaseapp.com",
+    databaseURL: "https://ecolife-system-ff2d6-default-rtdb.firebaseio.com",
+    projectId: "ecolife-system-ff2d6",
+    storageBucket: "ecolife-system-ff2d6.firebasestorage.app",
+    messagingSenderId: "421807560122",
+    appId: "1:421807560122:web:877a49223b03ba4a477983"
+  };
+  const app  = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db   = getFirestore(app);
+  const ADMIN_EMAIL = 'ecolifepestguard@gmail.com';
+
+  /* FIXED ALLOCATION STRUCTURE: must total exactly 100 */
+  const DEPTS = [
+    { key:'ecolife',     name:'Ecolife',                       pct:40 },
+    { key:'technicians', name:'Technicians',                   pct:20 },
+    { key:'preps',       name:'Preparations (Preps)',          pct:10 },
+    { key:'logistics',   name:'Logistics',                     pct:10 },
+    { key:'ads',         name:'Advertising & Marketing (Ads)', pct:10 },
+    { key:'director',    name:'Director',                      pct:10 }
+  ];
+  if(DEPTS.reduce((t,d) => t+d.pct, 0) !== 100) throw new Error('Allocation percentages must total 100');
+  const LOST = ['Lost','Pending Deduction','Deducted','Waived'];
+
+  let bookings = [], prodSales = [];
+  let rPage = 1, printAll = false;
+  let reportRows = [];
+  const PER = 15;
+  const $ = id => document.getElementById(id);
+  const num = v => parseFloat(v) || 0;
+  const kes = v => Math.round(num(v)).toLocaleString('en-KE');
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  const iso = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const pd = s => { const p = String(s).split('-'); return new Date(+p[0], +p[1]-1, +p[2]); };
+  const fDate = s => pd(s).toLocaleDateString('en-KE',{day:'2-digit',month:'short',year:'numeric'});
+
+  /* split a total across departments; Ecolife takes any rounding remainder so the parts always equal the total */
+  function allocate(total){
+    const out = {};
+    let others = 0;
+    DEPTS.slice(1).forEach(d => { out[d.key] = Math.round(total * d.pct / 100); others += out[d.key]; });
+    out[DEPTS[0].key] = Math.round(total) - others;
+    return out;
+  }
+
+  $('menuToggle').addEventListener('click', () => { $('sidebar').classList.toggle('open'); $('overlay').classList.toggle('show'); });
+  $('overlay').addEventListener('click', () => { $('sidebar').classList.remove('open'); $('overlay').classList.remove('show'); });
+  $('signOutBtn').addEventListener('click', async () => { await signOut(auth); window.location.href = '../'; });
+
+  onAuthStateChanged(auth, async (user) => {
+    if(!user){ window.location.href = '../'; return; }
+    if(user.email !== ADMIN_EMAIL){ window.location.href = '../dashboard/'; return; }
+    $('userAvatar').textContent = user.email.charAt(0).toUpperCase();
+    $('userName').textContent = user.email.split('@')[0];
+    quick('month');
+    try{
+      const b = await getDocs(collection(db,'bookings'));
+      bookings = b.docs.map(d => d.data());
+    }catch(e){ console.error(e); $('rBody').innerHTML = '<tr class="empty-row"><td colspan="9">Could not load bookings. Please refresh.</td></tr>'; return; }
+    try{
+      const p = await getDocs(collection(db,'productsales'));
+      prodSales = p.docs.map(d => d.data());
+    }catch(e){ console.error('Product sales not loaded', e); prodSales = []; }
+    render();
+  });
+
+  function entries(){
+    const branch = $('fBranch').value, basis = $('fBasis').value, withProd = $('fProd').value === 'yes';
+    const out = [];
+    bookings.forEach(b => {
+      if(LOST.includes(b.status) || b.serviceRequired === 'Follow Up Visit') return;
+      const date = b.serviceDate || b.bookingDate;
+      if(!date || (branch !== 'all' && b.branch !== branch)) return;
+      const charged = num(b.amountCharged), paid = num(b.amountPaid);
+      out.push({ date, amount: basis === 'collected' ? paid : charged, owed: Math.max(0, charged - paid) });
+    });
+    if(withProd){
+      prodSales.forEach(s => {
+        if(s.status !== 'Approved' || !s.saleDate) return;
+        if(branch !== 'all' && s.branch !== branch) return;
+        out.push({ date: s.saleDate, amount: num(s.totalAmount), owed: 0 });
+      });
+    }
+    return out;
+  }
+
+  function groupKey(date, g){
+    if(g === 'day') return date;
+    if(g === 'month') return date.slice(0,7);
+    const d = pd(date); d.setDate(d.getDate() - ((d.getDay()+6)%7));
+    return iso(d);
+  }
+  function groupLabel(key, g){
+    if(g === 'day') return fDate(key);
+    if(g === 'month'){ const d = new Date(key+'-01T00:00:00'); return d.toLocaleDateString('en-KE',{month:'long',year:'numeric'}); }
+    const s = pd(key), e = new Date(s); e.setDate(e.getDate()+6);
+    return 'Week of '+fDate(key)+' to '+fDate(iso(e));
+  }
+  function buildGroups(list, g){
+    const map = {};
+    list.forEach(e => { const k = groupKey(e.date, g); map[k] = (map[k]||0) + e.amount; });
+    return Object.keys(map).sort().reverse().map(k => ({ key:k, label:groupLabel(k,g), sales:map[k], alloc:allocate(map[k]) }));
+  }
+  function headHTML(first){
+    return '<tr><th>'+first+'</th><th>Total Sales</th>'+DEPTS.map(d => '<th>'+esc(d.name.replace(' (Preps)','').replace('Advertising & Marketing (Ads)','Ads'))+' '+d.pct+'%</th>').join('')+'<th>Allocated</th></tr>';
+  }
+  function rowHTML(r){
+    const tot = DEPTS.reduce((t,d) => t + r.alloc[d.key], 0);
+    return '<tr><td class="td-name" style="white-space:nowrap">'+esc(r.label)+'</td><td class="td-amount">'+kes(r.sales)+'</td>'+DEPTS.map(d => '<td class="td-amount">'+kes(r.alloc[d.key])+'</td>').join('')+'<td class="td-amount" style="color:var(--green)">'+kes(tot)+'</td></tr>';
+  }
+  function totalRow(rows){
+    const t = { sales:0, alloc:{} }; DEPTS.forEach(d => t.alloc[d.key] = 0);
+    rows.forEach(r => { t.sales += r.sales; DEPTS.forEach(d => { t.alloc[d.key] += r.alloc[d.key]; }); });
+    t.label = 'TOTAL';
+    return '<tr style="font-weight:800">'+rowHTML(t).replace(/^<tr>/,'').replace(/<\/tr>$/,'')+'</tr>';
+  }
+
+  function render(){
+    const from = $('fFrom').value, to = $('fTo').value, g = $('fGroup').value;
+    const all = entries();
+    const list = all.filter(e => (!from || e.date >= from) && (!to || e.date <= to));
+    const total = list.reduce((t,e) => t + e.amount, 0);
+    const owed = list.reduce((t,e) => t + e.owed, 0);
+    const alloc = allocate(total);
+    const allocated = DEPTS.reduce((t,d) => t + alloc[d.key], 0);
+    $('cSales').textContent = kes(total);
+    $('cSalesSub').textContent = list.length+' record'+(list.length!==1?'s':'')+' counted';
+    $('cAlloc').textContent = kes(allocated);
+    $('cRemain').textContent = kes(Math.round(total) - allocated);
+    $('cOwed').textContent = kes(owed);
+    $('bRange').textContent = (from||to) ? (from?fDate(from):'Start')+' to '+(to?fDate(to):'Today') : 'All time';
+    $('fNote').textContent = 'Sales are '+($('fBasis').value==='collected'?'the amount collected':'the amount charged')+' on jobs by service date'+($('fProd').value==='yes'?', plus approved product sales':'')+'. Lost jobs and follow up visits are not counted. The split is fixed at 100% and updates automatically as bookings and product sales are recorded.';
+    $('bBody').innerHTML = DEPTS.map(d => '<tr><td class="td-name">'+esc(d.name)+'</td><td>'+d.pct+'%</td><td class="td-amount">'+kes(alloc[d.key])+'</td><td><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:'+d.pct+'%"></div></div></td></tr>').join('')
+      + '<tr style="font-weight:800"><td>TOTAL</td><td>100%</td><td class="td-amount" style="color:var(--green)">'+kes(allocated)+'</td><td></td></tr>';
+
+    // period report
+    reportRows = buildGroups(list, g);
+    $('rTitle').textContent = (g==='day'?'Daily':g==='week'?'Weekly':'Monthly')+' Financial Report';
+    $('rHead').innerHTML = headHTML(g==='day'?'Date':g==='week'?'Week':'Month');
+    $('rCount').textContent = reportRows.length+' period'+(reportRows.length!==1?'s':'');
+    drawReport();
+
+    // monthly history (all time, ignores the date range)
+    const hist = buildGroups(all, 'month');
+    $('hHead').innerHTML = headHTML('Month');
+    $('hBody').innerHTML = hist.length ? hist.map(rowHTML).join('') + totalRow(hist) : '<tr class="empty-row"><td colspan="9">No sales recorded yet.</td></tr>';
+  }
+
+  function drawReport(){
+    const total = reportRows.length;
+    const pages = Math.max(1, Math.ceil(total/PER));
+    if(rPage > pages) rPage = pages;
+    if(!total){
+      $('rBody').innerHTML = '<tr class="empty-row"><td colspan="9">No sales in the selected period.</td></tr>';
+      $('rInfo').textContent = ''; $('rBtns').innerHTML = ''; return;
+    }
+    const start = printAll ? 0 : (rPage-1)*PER, end = printAll ? total : Math.min(start+PER, total);
+    $('rBody').innerHTML = reportRows.slice(start,end).map(rowHTML).join('') + totalRow(reportRows);
+    $('rInfo').textContent = 'Showing '+(start+1)+' to '+end+' of '+total+' (total row covers every period)';
+    const btns = $('rBtns'); btns.innerHTML = '';
+    if(pages > 1 && !printAll){
+      const mk = (label, dis, cls, fn) => { const b = document.createElement('button'); b.className = 'page-btn'+(cls?' '+cls:''); b.textContent = label; b.disabled = dis; b.addEventListener('click', fn); btns.appendChild(b); };
+      mk('Prev', rPage===1, '', () => { rPage--; drawReport(); });
+      for(let i=1;i<=pages;i++){ if(pages>7 && i>2 && i<pages-1 && Math.abs(i-rPage)>1) continue; mk(String(i), false, i===rPage?'active':'', () => { rPage = i; drawReport(); }); }
+      mk('Next', rPage===pages, '', () => { rPage++; drawReport(); });
+    }
+  }
+  window.addEventListener('beforeprint', () => { printAll = true; drawReport(); });
+  window.addEventListener('afterprint',  () => { printAll = false; drawReport(); });
+
+  function quick(q){
+    const t = new Date();
+    if(q === 'today'){ $('fFrom').value = iso(t); $('fTo').value = iso(t); $('fGroup').value = 'day'; }
+    else if(q === 'week'){ const m = new Date(t); m.setDate(t.getDate() - ((t.getDay()+6)%7)); $('fFrom').value = iso(m); $('fTo').value = iso(t); $('fGroup').value = 'day'; }
+    else if(q === 'month'){ $('fFrom').value = iso(new Date(t.getFullYear(), t.getMonth(), 1)); $('fTo').value = iso(t); $('fGroup').value = 'week'; }
+    else { $('fFrom').value = ''; $('fTo').value = ''; $('fGroup').value = 'month'; }
+  }
+  document.querySelectorAll('.q').forEach(b => b.addEventListener('click', () => { quick(b.getAttribute('data-q')); rPage = 1; render(); }));
+  ['fFrom','fTo','fGroup','fBranch','fBasis','fProd'].forEach(id => $(id).addEventListener('change', () => { rPage = 1; render(); }));
+  window.addEventListener('branchesLoaded', render);
+
+  $('csvBtn').addEventListener('click', () => {
+    if(!reportRows.length) return;
+    const cell = v => { const s = String(v==null?'':v); return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; };
+    const head = ['Period','Total Sales'].concat(DEPTS.map(d => d.name+' '+d.pct+'%')).concat(['Allocated']);
+    const lines = reportRows.map(r => [r.label, r.sales].concat(DEPTS.map(d => r.alloc[d.key])).concat([DEPTS.reduce((t,d) => t + r.alloc[d.key], 0)]).map(cell).join(','));
+    const blob = new Blob([head.map(cell).join(',')+'\n'+lines.join('\n')+'\n'], { type:'text/csv;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Ecolife_Finance_'+$('fGroup').value+'_'+iso(new Date())+'.csv';
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  });
+</script>
+
+<!-- SETTINGS INTEGRATION: profile photo, dynamic branches, preferences -->
+<script type="module">
+  import { getApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
+  import { getFirestore, collection, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
+
+  const app  = getApp();
+  const auth = getAuth(app);
+  const db   = getFirestore(app);
+  const DEFAULTS = ['Nairobi','Nakuru','Eldoret','Mombasa','Kisumu','Kitale','Ecolife'];
+  const ls = {
+    get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+    set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  };
+
+  function paintProfile(p, email){
+    if(!p) return;
+    const av = document.getElementById('userAvatar');
+    if(av){
+      if(p.photoURL){
+        av.style.backgroundImage = 'url("'+String(p.photoURL).replace(/"/g,'%22')+'")';
+        av.style.backgroundSize = 'cover';
+        av.style.backgroundPosition = 'center';
+        av.style.color = 'transparent';
+      }
+      const un = document.getElementById('userName');
+      if(un && p.displayName) un.textContent = p.displayName;
+    } else if(p.photoURL && document.getElementById('techNameBadge') && !document.getElementById('techPhoto')){
+      const img = document.createElement('img');
+      img.id = 'techPhoto';
+      img.src = p.photoURL;
+      img.alt = '';
+      img.style.cssText = 'width:30px;height:30px;border-radius:50%;object-fit:cover;border:1px solid rgba(0,230,118,0.35);margin-right:4px';
+      const badge = document.getElementById('techNameBadge');
+      badge.parentNode.insertBefore(img, badge);
+    }
+  }
+
+  function applyBranches(list){
+    window.__branches = list;
+    document.querySelectorAll('select').forEach(sel => {
+      const opts = Array.from(sel.options);
+      if(!opts.some(o => DEFAULTS.includes((o.value||o.text).trim()))) return;
+      const current = sel.value;
+      opts.forEach(o => { if(DEFAULTS.includes((o.value||o.text).trim())) o.remove(); });
+      list.forEach(n => {
+        const o = document.createElement('option');
+        o.value = n; o.textContent = n;
+        sel.appendChild(o);
+      });
+      if(Array.from(sel.options).some(o => o.value === current)) sel.value = current;
+    });
+    window.dispatchEvent(new Event('branchesLoaded'));
+  }
+
+  async function extendTechStrip(list){
+    const strip = document.querySelector('.summary-strip');
+    if(!strip || !document.getElementById('countNairobi')) return;
+    const extra = list.filter(n => !DEFAULTS.includes(n));
+    if(!extra.length) return;
+    try{
+      const s = await getDocs(collection(db,'technicians'));
+      const techs = s.docs.map(d => d.data());
+      extra.forEach(n => {
+        const d = document.createElement('div');
+        d.className = 'strip-item';
+        const a = document.createElement('span'); a.className = 'strip-label'; a.textContent = n;
+        const b = document.createElement('span'); b.className = 'strip-value'; b.textContent = techs.filter(t => t.branch === n).length;
+        d.appendChild(a); d.appendChild(b);
+        strip.appendChild(d);
+      });
+    }catch(e){ console.error(e); }
+  }
+
+  async function loadBranches(){
+    try{
+      const s = await getDocs(collection(db,'branches'));
+      const rows = s.docs.map(d => d.data()).filter(b => b && b.name && b.active !== false);
+      if(!rows.length) return;
+      rows.sort((a,b) => (a.order||0)-(b.order||0) || String(a.name).localeCompare(String(b.name)));
+      const list = rows.map(b => b.name);
+      applyBranches(list);
+      extendTechStrip(list);
+    }catch(e){ console.error('Branches not loaded, using defaults', e); }
+  }
+
+  onAuthStateChanged(auth, async (user) => {
+    if(!user) return;
+    const email = (user.email||'').toLowerCase();
+    const cached = ls.get('ecolife_profile_'+email);
+    if(cached){ try{ paintProfile(JSON.parse(cached), email); }catch(e){} }
+    try{
+      const s = await getDoc(doc(db,'profiles',email));
+      if(s.exists()){
+        const p = s.data();
+        ls.set('ecolife_profile_'+email, JSON.stringify({photoURL:p.photoURL||'', displayName:p.displayName||''}));
+        paintProfile(p, email);
+        setTimeout(() => paintProfile(p, email), 1500);
+      }
+    }catch(e){ console.error('Profile not loaded', e); }
+    loadBranches();
+  });
+</script>
+
+<script>
+(function(){var f=document.querySelector('.sidebar-footer');if(f&&!f.querySelector('.ver-tag')){var d=document.createElement('div');d.className='ver-tag';d.textContent='Ecolife System v1.4.0';d.style.cssText='margin-top:10px;text-align:center;font-size:10px;letter-spacing:.08em;color:#3D5E42';f.appendChild(d);}})();
+</script>
+
+</body>
+</html>
