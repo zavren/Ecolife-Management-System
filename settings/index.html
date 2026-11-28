@@ -164,10 +164,8 @@ tbody td{padding:12px 16px;font-size:15px;color:var(--text);vertical-align:middl
   .filter-group{min-width:110px}
 }
 @media print{.pagination,.pen-col-action{display:none!important}}
-body.tech-mode .sidebar,body.tech-mode .sidebar-overlay{display:none!important}
-body.tech-mode .topbar{left:0}
-body.tech-mode .main{margin-left:0}
-body.tech-mode .menu-toggle{display:none}
+body.tech-mode .admin-nav,body.tech-mode .nav-section-label{display:none!important}
+body:not(.tech-mode) .tech-nav{display:none!important}
 body.tech-mode .admin-only{display:none!important}
 body:not(.tech-mode) .tech-only{display:none!important}
 .set-wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
@@ -226,24 +224,28 @@ body:not(.tech-mode) .tech-only{display:none!important}
   </div>
   <nav class="sidebar-nav">
     <div class="nav-section-label">Main</div>
-    <a class="nav-item" href="../dashboard/">
+    <a class="nav-item tech-nav" href="../technician-view/">
+      <svg class="nav-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      My Jobs
+    </a>
+    <a class="nav-item admin-nav" href="../dashboard/">
       <svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
       Dashboard
     </a>
-    <a class="nav-item" href="../bookings/">
+    <a class="nav-item admin-nav" href="../bookings/">
       <svg class="nav-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
       Bookings
     </a>
-    <a class="nav-item" href="../new-booking/">
+    <a class="nav-item admin-nav" href="../new-booking/">
       <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
       New Booking
     </a>
     <div class="nav-section-label">Management</div>
-    <a class="nav-item" href="../technicians/">
+    <a class="nav-item admin-nav" href="../technicians/">
       <svg class="nav-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
       Technicians
     </a>
-    <a class="nav-item" href="../earnings/">
+    <a class="nav-item admin-nav" href="../earnings/">
       <svg class="nav-icon" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
       Earnings
     </a>
@@ -251,13 +253,21 @@ body:not(.tech-mode) .tech-only{display:none!important}
       <svg class="nav-icon" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
       Product Sales
     </a>
-    <a class="nav-item" href="../reports/">
+    <a class="nav-item admin-nav" href="../finance/">
+      <svg class="nav-icon" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/></svg>
+      Finance
+    </a>
+    <a class="nav-item admin-nav" href="../reports/">
       <svg class="nav-icon" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
       Reports
     </a>
     <a class="nav-item active" href="../settings/">
       <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       Settings
+    </a>
+    <a class="nav-item admin-nav" href="../changelog/">
+      <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Changelog
     </a>
   </nav>
   <div class="sidebar-footer">
@@ -283,7 +293,6 @@ body:not(.tech-mode) .tech-only{display:none!important}
     </button>
     <span class="page-title">Settings</span>
   </div>
-  <a class="btn-print tech-only" href="../technician-view/" style="text-decoration:none">Back to My Jobs</a>
 </div>
 
 <main class="main">
@@ -442,6 +451,7 @@ body:not(.tech-mode) .tech-only{display:none!important}
       }catch(e){ console.error(e); }
       if(!me.tech){ window.location.href = '../'; return; }
       document.body.classList.add('tech-mode');
+      { const r = document.querySelector('.user-role'); if(r) r.textContent = 'Technician'; }
     }
     $('profEmail').value = user.email;
     $('userName').textContent = user.email.split('@')[0];
@@ -716,5 +726,9 @@ body:not(.tech-mode) .tech-only{display:none!important}
   });
 </script>
 
+
+<script>
+(function(){var f=document.querySelector('.sidebar-footer');if(f&&!f.querySelector('.ver-tag')){var d=document.createElement('div');d.className='ver-tag';d.textContent='Ecolife System v1.4.0';d.style.cssText='margin-top:10px;text-align:center;font-size:10px;letter-spacing:.08em;color:#3D5E42';f.appendChild(d);}})();
+</script>
 </body>
 </html>
