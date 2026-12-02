@@ -164,6 +164,7 @@ tbody td{padding:12px 16px;font-size:15px;color:var(--text);vertical-align:middl
   .filter-group{min-width:110px}
 }
 @media print{.pagination,.pen-col-action{display:none!important}}
+.summary-grid{grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
 </style>
 </head>
 <body>
@@ -206,6 +207,10 @@ tbody td{padding:12px 16px;font-size:15px;color:var(--text);vertical-align:middl
     <a class="nav-item active" href="../finance/">
       <svg class="nav-icon" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/></svg>
       Finance
+    </a>
+    <a class="nav-item" href="../expenses/">
+      <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/><polyline points="12 8 12 16 12 8"/><path d="M9 14l3 3 3-3"/></svg>
+      Expenses
     </a>
     <a class="nav-item" href="../reports/">
       <svg class="nav-icon" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
@@ -273,18 +278,29 @@ tbody td{padding:12px 16px;font-size:15px;color:var(--text);vertical-align:middl
     </div>
 
     <div class="summary-grid">
-      <div class="sum-card"><div class="sum-label">Total Sales (KSh)</div><div class="sum-value" id="cSales">0</div><div class="sum-sub" id="cSalesSub"></div></div>
+      <div class="sum-card"><div class="sum-label">Total Sales / Income (KSh)</div><div class="sum-value" id="cSales">0</div><div class="sum-sub" id="cSalesSub"></div></div>
+      <div class="sum-card"><div class="sum-label">Total Expenses (KSh)</div><div class="sum-value" id="cExp" style="color:#FF8A80">0</div><div class="sum-sub" id="cExpSub"></div></div>
+      <div class="sum-card"><div class="sum-label">Net Available Balance (KSh)</div><div class="sum-value" id="cNet" style="color:var(--green)">0</div><div class="sum-sub">Sales less expenses, this period</div></div>
+      <div class="sum-card"><div class="sum-label">Primary Account Balance (KSh)</div><div class="sum-value" id="cPrimary">0</div><div class="sum-sub">All time, after all approved expenses</div></div>
       <div class="sum-card"><div class="sum-label">Total Allocated (KSh)</div><div class="sum-value" id="cAlloc" style="color:var(--green)">0</div><div class="sum-sub">100% of total sales</div></div>
-      <div class="sum-card"><div class="sum-label">Remaining Balance (KSh)</div><div class="sum-value" id="cRemain">0</div><div class="sum-sub">Sales less allocations</div></div>
       <div class="sum-card"><div class="sum-label">Still Owed by Clients (KSh)</div><div class="sum-value" id="cOwed" style="color:#FF8A80">0</div><div class="sum-sub">Charged but not yet paid</div></div>
     </div>
 
     <div class="report-section">
       <div class="report-section-header"><span class="report-section-title">Allocation Breakdown</span><span class="report-count" id="bRange"></span></div>
-      <div class="table-scroll"><table style="min-width:560px">
-        <thead><tr><th>Department</th><th>Share</th><th>Allocation (KSh)</th><th style="width:34%">Distribution</th></tr></thead>
+      <div class="table-scroll"><table style="min-width:760px">
+        <thead><tr><th>Department</th><th>Share</th><th>Allocation (KSh)</th><th>Expenses (KSh)</th><th>Available (KSh)</th><th style="width:24%">Distribution</th></tr></thead>
         <tbody id="bBody"></tbody>
       </table></div>
+    </div>
+
+    <div class="report-section">
+      <div class="report-section-header"><span class="report-section-title">Expense Breakdown by Category</span><span class="report-count" id="xRange"></span></div>
+      <div class="table-scroll"><table style="min-width:560px">
+        <thead><tr><th>Category</th><th>Entries</th><th>Amount (KSh)</th><th>% of Expenses</th><th style="width:30%">Share</th></tr></thead>
+        <tbody id="xBody"></tbody>
+      </table></div>
+      <div class="f-hint" style="padding:10px 20px 14px;font-size:12px;color:var(--text-dim)">Expenses are company wide, so the branch filter does not apply to them. Only approved expenses are counted.</div>
     </div>
 
     <div class="report-section">
@@ -292,16 +308,24 @@ tbody td{padding:12px 16px;font-size:15px;color:var(--text);vertical-align:middl
       <div style="padding:12px 20px 0"><button class="btn-apply" id="csvBtn" type="button" style="background:rgba(0,230,118,0.08);color:#00E676;border:1px solid rgba(0,230,118,0.35)">Download CSV</button></div>
       <div class="table-scroll"><table style="min-width:1000px">
         <thead id="rHead"></thead>
-        <tbody id="rBody"><tr class="empty-row"><td colspan="9">Loading...</td></tr></tbody>
+        <tbody id="rBody"><tr class="empty-row"><td colspan="11">Loading...</td></tr></tbody>
       </table></div>
       <div class="pagination"><span class="pagination-info" id="rInfo"></span><div class="pagination-btns" id="rBtns"></div></div>
+    </div>
+
+    <div class="report-section">
+      <div class="report-section-header"><span class="report-section-title" id="eTitle">Daily Expense Report</span><span class="report-count" id="eCount"></span></div>
+      <div class="table-scroll"><table style="min-width:3000px">
+        <thead id="eHead"></thead>
+        <tbody id="eBody"></tbody>
+      </table></div>
     </div>
 
     <div class="report-section">
       <div class="report-section-header"><span class="report-section-title">Monthly History</span><span class="report-count">All recorded months</span></div>
       <div class="table-scroll"><table style="min-width:1000px">
         <thead id="hHead"></thead>
-        <tbody id="hBody"><tr class="empty-row"><td colspan="9">Loading...</td></tr></tbody>
+        <tbody id="hBody"><tr class="empty-row"><td colspan="11">Loading...</td></tr></tbody>
       </table></div>
     </div>
 
@@ -339,7 +363,8 @@ tbody td{padding:12px 16px;font-size:15px;color:var(--text);vertical-align:middl
   if(DEPTS.reduce((t,d) => t+d.pct, 0) !== 100) throw new Error('Allocation percentages must total 100');
   const LOST = ['Lost','Pending Deduction','Deducted','Waived'];
 
-  let bookings = [], prodSales = [];
+  let bookings = [], prodSales = [], expenses = [];
+  const CATS = ['Advertising & Marketing','Chemicals & Pest Control Products','Technician Commissions','Salaries & Wages','Fuel & Transport','Lodging & Accommodation','Airtime & Communication','Staff Lunch & Meals','Motorcycle Lease','Vehicle & Motorcycle Maintenance','Office & Branch Rent','Electricity & Water','Internet Expenses','Equipment & Machinery','Protective Clothing (PPE)','Staff Welfare','Licences & Compliance (PCLB/NEMA)','Software & Website Maintenance','Bank & M-Pesa Charges','Repairs & Maintenance','Office Supplies & Stationery','Customer Refunds & Compensation','Insurance Expenses','Taxes & Statutory Payments','General & Miscellaneous Expenses'];
   let rPage = 1, printAll = false;
   let reportRows = [];
   const PER = 15;
@@ -373,11 +398,15 @@ tbody td{padding:12px 16px;font-size:15px;color:var(--text);vertical-align:middl
     try{
       const b = await getDocs(collection(db,'bookings'));
       bookings = b.docs.map(d => d.data());
-    }catch(e){ console.error(e); $('rBody').innerHTML = '<tr class="empty-row"><td colspan="9">Could not load bookings. Please refresh.</td></tr>'; return; }
+    }catch(e){ console.error(e); $('rBody').innerHTML = '<tr class="empty-row"><td colspan="11">Could not load bookings. Please refresh.</td></tr>'; return; }
     try{
       const p = await getDocs(collection(db,'productsales'));
       prodSales = p.docs.map(d => d.data());
     }catch(e){ console.error('Product sales not loaded', e); prodSales = []; }
+    try{
+      const x = await getDocs(collection(db,'expenses'));
+      expenses = x.docs.map(d => d.data()).filter(e => e.status === 'Approved' && e.date);
+    }catch(e){ console.error('Expenses not loaded', e); expenses = []; }
     render();
   });
 
@@ -413,21 +442,24 @@ tbody td{padding:12px 16px;font-size:15px;color:var(--text);vertical-align:middl
     const s = pd(key), e = new Date(s); e.setDate(e.getDate()+6);
     return 'Week of '+fDate(key)+' to '+fDate(iso(e));
   }
-  function buildGroups(list, g){
-    const map = {};
+  function buildGroups(list, g, exList){
+    const map = {}, em = {};
     list.forEach(e => { const k = groupKey(e.date, g); map[k] = (map[k]||0) + e.amount; });
-    return Object.keys(map).sort().reverse().map(k => ({ key:k, label:groupLabel(k,g), sales:map[k], alloc:allocate(map[k]) }));
+    (exList||[]).forEach(e => { const k = groupKey(e.date, g); em[k] = (em[k]||0) + num(e.amount); if(!(k in map)) map[k] = 0; });
+    return Object.keys(map).sort().reverse().map(k => ({ key:k, label:groupLabel(k,g), sales:map[k], exp:em[k]||0, alloc:allocate(map[k]) }));
   }
+  const shortName = d => d.name.replace(' (Preps)','').replace('Advertising & Marketing (Ads)','Ads');
   function headHTML(first){
-    return '<tr><th>'+first+'</th><th>Total Sales</th>'+DEPTS.map(d => '<th>'+esc(d.name.replace(' (Preps)','').replace('Advertising & Marketing (Ads)','Ads'))+' '+d.pct+'%</th>').join('')+'<th>Allocated</th></tr>';
+    return '<tr><th>'+first+'</th><th>Total Sales</th>'+DEPTS.map(d => '<th>'+esc(shortName(d))+' '+d.pct+'%</th>').join('')+'<th>Allocated</th><th>Expenses</th><th>Net Balance</th></tr>';
   }
   function rowHTML(r){
     const tot = DEPTS.reduce((t,d) => t + r.alloc[d.key], 0);
-    return '<tr><td class="td-name" style="white-space:nowrap">'+esc(r.label)+'</td><td class="td-amount">'+kes(r.sales)+'</td>'+DEPTS.map(d => '<td class="td-amount">'+kes(r.alloc[d.key])+'</td>').join('')+'<td class="td-amount" style="color:var(--green)">'+kes(tot)+'</td></tr>';
+    const net = r.sales - r.exp;
+    return '<tr><td class="td-name" style="white-space:nowrap">'+esc(r.label)+'</td><td class="td-amount">'+kes(r.sales)+'</td>'+DEPTS.map(d => '<td class="td-amount">'+kes(r.alloc[d.key])+'</td>').join('')+'<td class="td-amount" style="color:var(--green)">'+kes(tot)+'</td><td class="td-amount" style="color:#FF8A80">'+kes(r.exp)+'</td><td class="td-amount" style="color:'+(net<0?'#FF8A80':'var(--green)')+'">'+kes(net)+'</td></tr>';
   }
   function totalRow(rows){
-    const t = { sales:0, alloc:{} }; DEPTS.forEach(d => t.alloc[d.key] = 0);
-    rows.forEach(r => { t.sales += r.sales; DEPTS.forEach(d => { t.alloc[d.key] += r.alloc[d.key]; }); });
+    const t = { sales:0, exp:0, alloc:{} }; DEPTS.forEach(d => t.alloc[d.key] = 0);
+    rows.forEach(r => { t.sales += r.sales; t.exp += r.exp; DEPTS.forEach(d => { t.alloc[d.key] += r.alloc[d.key]; }); });
     t.label = 'TOTAL';
     return '<tr style="font-weight:800">'+rowHTML(t).replace(/^<tr>/,'').replace(/<\/tr>$/,'')+'</tr>';
   }
@@ -435,32 +467,63 @@ tbody td{padding:12px 16px;font-size:15px;color:var(--text);vertical-align:middl
   function render(){
     const from = $('fFrom').value, to = $('fTo').value, g = $('fGroup').value;
     const all = entries();
-    const list = all.filter(e => (!from || e.date >= from) && (!to || e.date <= to));
+    const inR = e => (!from || e.date >= from) && (!to || e.date <= to);
+    const list = all.filter(inR);
+    const exList = expenses.filter(inR);
     const total = list.reduce((t,e) => t + e.amount, 0);
     const owed = list.reduce((t,e) => t + e.owed, 0);
+    const expTotal = exList.reduce((t,e) => t + num(e.amount), 0);
+    const primary = all.reduce((t,e) => t + e.amount, 0) - expenses.reduce((t,e) => t + num(e.amount), 0);
     const alloc = allocate(total);
     const allocated = DEPTS.reduce((t,d) => t + alloc[d.key], 0);
+    const range = (from||to) ? (from?fDate(from):'Start')+' to '+(to?fDate(to):'Today') : 'All time';
     $('cSales').textContent = kes(total);
     $('cSalesSub').textContent = list.length+' record'+(list.length!==1?'s':'')+' counted';
+    $('cExp').textContent = kes(expTotal);
+    $('cExpSub').textContent = exList.length+' approved expense'+(exList.length!==1?'s':'');
+    $('cNet').textContent = kes(total - expTotal);
+    $('cNet').style.color = (total - expTotal) < 0 ? '#FF8A80' : 'var(--green)';
+    $('cPrimary').textContent = kes(primary);
+    $('cPrimary').style.color = primary < 0 ? '#FF8A80' : '';
     $('cAlloc').textContent = kes(allocated);
-    $('cRemain').textContent = kes(Math.round(total) - allocated);
     $('cOwed').textContent = kes(owed);
-    $('bRange').textContent = (from||to) ? (from?fDate(from):'Start')+' to '+(to?fDate(to):'Today') : 'All time';
-    $('fNote').textContent = 'Sales are '+($('fBasis').value==='collected'?'the amount collected':'the amount charged')+' on jobs by service date'+($('fProd').value==='yes'?', plus approved product sales':'')+'. Lost jobs and follow up visits are not counted. The split is fixed at 100% and updates automatically as bookings and product sales are recorded.';
-    $('bBody').innerHTML = DEPTS.map(d => '<tr><td class="td-name">'+esc(d.name)+'</td><td>'+d.pct+'%</td><td class="td-amount">'+kes(alloc[d.key])+'</td><td><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:'+d.pct+'%"></div></div></td></tr>').join('')
-      + '<tr style="font-weight:800"><td>TOTAL</td><td>100%</td><td class="td-amount" style="color:var(--green)">'+kes(allocated)+'</td><td></td></tr>';
+    $('bRange').textContent = range; $('xRange').textContent = range;
+    $('fNote').textContent = 'Sales are '+($('fBasis').value==='collected'?'the amount collected':'the amount charged')+' on jobs by service date'+($('fProd').value==='yes'?', plus approved product sales':'')+'. Lost jobs and follow up visits are not counted. Approved expenses are deducted from the primary account and from the department they were paid from. Expenses never change total sales, allocations or technician commission. For the true cash position, set Sales Based On to Amount collected.';
+    const dExp = {}; DEPTS.forEach(d => dExp[d.key] = 0);
+    exList.forEach(e => { const k = dExp.hasOwnProperty(e.fundSource) ? e.fundSource : 'ecolife'; dExp[k] += num(e.amount); });
+    $('bBody').innerHTML = DEPTS.map(d => { const av = alloc[d.key] - dExp[d.key]; return '<tr><td class="td-name">'+esc(d.name)+'</td><td>'+d.pct+'%</td><td class="td-amount">'+kes(alloc[d.key])+'</td><td class="td-amount" style="color:#FF8A80">'+kes(dExp[d.key])+'</td><td class="td-amount" style="color:'+(av<0?'#FF8A80':'var(--green)')+'">'+kes(av)+'</td><td><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:'+d.pct+'%"></div></div></td></tr>'; }).join('')
+      + '<tr style="font-weight:800"><td>TOTAL</td><td>100%</td><td class="td-amount" style="color:var(--green)">'+kes(allocated)+'</td><td class="td-amount" style="color:#FF8A80">'+kes(expTotal)+'</td><td class="td-amount">'+kes(allocated - expTotal)+'</td><td></td></tr>';
+
+    // expense breakdown by category
+    const cat = {}; CATS.forEach(c => cat[c] = { n:0, a:0 });
+    exList.forEach(e => { const c = cat[e.category] ? e.category : 'General & Miscellaneous Expenses'; cat[c].n++; cat[c].a += num(e.amount); });
+    $('xBody').innerHTML = CATS.map(c => { const p = expTotal ? Math.round(cat[c].a*1000/expTotal)/10 : 0; return '<tr><td class="td-name">'+esc(c)+'</td><td>'+cat[c].n+'</td><td class="td-amount">'+kes(cat[c].a)+'</td><td>'+p+'%</td><td><div class="progress-bar-bg"><div class="progress-bar-fill" style="width:'+p+'%"></div></div></td></tr>'; }).join('')
+      + '<tr style="font-weight:800"><td>TOTAL</td><td>'+exList.length+'</td><td class="td-amount" style="color:#FF8A80">'+kes(expTotal)+'</td><td>'+(expTotal?'100%':'0%')+'</td><td></td></tr>';
 
     // period report
-    reportRows = buildGroups(list, g);
+    reportRows = buildGroups(list, g, exList);
     $('rTitle').textContent = (g==='day'?'Daily':g==='week'?'Weekly':'Monthly')+' Financial Report';
     $('rHead').innerHTML = headHTML(g==='day'?'Date':g==='week'?'Week':'Month');
     $('rCount').textContent = reportRows.length+' period'+(reportRows.length!==1?'s':'');
     drawReport();
 
+    // expense report by category
+    const gname = g==='day'?'Daily':g==='week'?'Weekly':'Monthly';
+    $('eTitle').textContent = gname+' Expense Report';
+    const em = {};
+    exList.forEach(e => { const k = groupKey(e.date, g); const c = cat[e.category] ? e.category : 'General & Miscellaneous Expenses'; if(!em[k]){ em[k] = {}; CATS.forEach(x => em[k][x] = 0); } em[k][c] += num(e.amount); });
+    const ek = Object.keys(em).sort().reverse();
+    $('eCount').textContent = ek.length+' period'+(ek.length!==1?'s':'');
+    $('eHead').innerHTML = '<tr><th>'+(g==='day'?'Date':g==='week'?'Week':'Month')+'</th>'+CATS.map(c => '<th>'+esc(c)+'</th>').join('')+'<th>Total</th></tr>';
+    const ct = {}; CATS.forEach(c => ct[c] = 0);
+    $('eBody').innerHTML = ek.length ? ek.map(k => { let t = 0; CATS.forEach(c => { t += em[k][c]; ct[c] += em[k][c]; }); return '<tr><td class="td-name" style="white-space:nowrap">'+esc(groupLabel(k,g))+'</td>'+CATS.map(c => '<td class="td-amount">'+kes(em[k][c])+'</td>').join('')+'<td class="td-amount" style="color:#FF8A80">'+kes(t)+'</td></tr>'; }).join('')
+      + '<tr style="font-weight:800"><td>TOTAL</td>'+CATS.map(c => '<td class="td-amount">'+kes(ct[c])+'</td>').join('')+'<td class="td-amount" style="color:#FF8A80">'+kes(expTotal)+'</td></tr>'
+      : '<tr class="empty-row"><td colspan="9">No approved expenses in the selected period.</td></tr>';
+
     // monthly history (all time, ignores the date range)
-    const hist = buildGroups(all, 'month');
+    const hist = buildGroups(all, 'month', expenses);
     $('hHead').innerHTML = headHTML('Month');
-    $('hBody').innerHTML = hist.length ? hist.map(rowHTML).join('') + totalRow(hist) : '<tr class="empty-row"><td colspan="9">No sales recorded yet.</td></tr>';
+    $('hBody').innerHTML = hist.length ? hist.map(rowHTML).join('') + totalRow(hist) : '<tr class="empty-row"><td colspan="11">No sales recorded yet.</td></tr>';
   }
 
   function drawReport(){
@@ -468,7 +531,7 @@ tbody td{padding:12px 16px;font-size:15px;color:var(--text);vertical-align:middl
     const pages = Math.max(1, Math.ceil(total/PER));
     if(rPage > pages) rPage = pages;
     if(!total){
-      $('rBody').innerHTML = '<tr class="empty-row"><td colspan="9">No sales in the selected period.</td></tr>';
+      $('rBody').innerHTML = '<tr class="empty-row"><td colspan="11">No sales or expenses in the selected period.</td></tr>';
       $('rInfo').textContent = ''; $('rBtns').innerHTML = ''; return;
     }
     const start = printAll ? 0 : (rPage-1)*PER, end = printAll ? total : Math.min(start+PER, total);
@@ -499,8 +562,8 @@ tbody td{padding:12px 16px;font-size:15px;color:var(--text);vertical-align:middl
   $('csvBtn').addEventListener('click', () => {
     if(!reportRows.length) return;
     const cell = v => { const s = String(v==null?'':v); return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; };
-    const head = ['Period','Total Sales'].concat(DEPTS.map(d => d.name+' '+d.pct+'%')).concat(['Allocated']);
-    const lines = reportRows.map(r => [r.label, r.sales].concat(DEPTS.map(d => r.alloc[d.key])).concat([DEPTS.reduce((t,d) => t + r.alloc[d.key], 0)]).map(cell).join(','));
+    const head = ['Period','Total Sales'].concat(DEPTS.map(d => d.name+' '+d.pct+'%')).concat(['Allocated','Expenses','Net Balance']);
+    const lines = reportRows.map(r => [r.label, r.sales].concat(DEPTS.map(d => r.alloc[d.key])).concat([DEPTS.reduce((t,d) => t + r.alloc[d.key], 0), r.exp, r.sales - r.exp]).map(cell).join(','));
     const blob = new Blob([head.map(cell).join(',')+'\n'+lines.join('\n')+'\n'], { type:'text/csv;charset=utf-8' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Ecolife_Finance_'+$('fGroup').value+'_'+iso(new Date())+'.csv';
     document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
@@ -612,7 +675,7 @@ tbody td{padding:12px 16px;font-size:15px;color:var(--text);vertical-align:middl
 </script>
 
 <script>
-(function(){var f=document.querySelector('.sidebar-footer');if(f&&!f.querySelector('.ver-tag')){var d=document.createElement('div');d.className='ver-tag';d.textContent='Ecolife System v1.4.0';d.style.cssText='margin-top:10px;text-align:center;font-size:10px;letter-spacing:.08em;color:#3D5E42';f.appendChild(d);}})();
+(function(){var f=document.querySelector('.sidebar-footer');if(f&&!f.querySelector('.ver-tag')){var d=document.createElement('div');d.className='ver-tag';d.textContent='Ecolife System v1.5.0';d.style.cssText='margin-top:10px;text-align:center;font-size:10px;letter-spacing:.08em;color:#3D5E42';f.appendChild(d);}})();
 </script>
 
 </body>
