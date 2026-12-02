@@ -1,1 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ecolife System | Expenses</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 
+:root{
+  --bg:#060D06;
+  --bg-card:#0C160C;
+  --bg-input:#0F1A0F;
+  --sidebar-bg:#080F08;
+  --topbar-bg:#0A120A;
+  --green:#00E676;
+  --green-dim:#00C853;
+  --green-glow:rgba(0,230,118,0.08);
+  --green-border:rgba(0,230,118,0.18);
+  --green-border-strong:rgba(0,230,118,0.35);
+  --white:#E8F5E9;
+  --gray:#6B8F71;
+  --gray-dim:#3D5E42;
+  --text:#C8E6C9;
+  --text-dim:#8BAD8F;
+  --error:#FF5252;
+  --sidebar-w:240px;
+}
+
+html,body{height:100%;font-family:'Inter',sans-serif;color:var(--text);background:var(--bg)}
+
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 10% 10%,rgba(0,230,118,0.05) 0%,transparent 50%),radial-gradient(ellipse at 90% 90%,rgba(0,200,83,0.06) 0%,transparent 50%);pointer-events:none;z-index:0}
+body::after{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,230,118,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(0,230,118,0.02) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:var(--sidebar-bg);border-right:1px solid var(--green-border);display:flex;flex-direction:column;z-index:100;transition:transform 0.3s}
+.sidebar-brand{padding:22px 20px 18px;border-bottom:1px solid var(--green-border);display:flex;align-items:center;gap:12px}
+.sidebar-brand img{width:38px;height:38px;border-radius:50%;object-fit:cover;border:1.5px solid var(--green-border-strong);flex-shrink:0;box-shadow:0 0 12px rgba(0,230,118,0.15)}
+.brand-text{font-family:'Montserrat',sans-serif;font-weight:800;font-size:14px;color:var(--green);letter-spacing:0.06em;line-height:1.2}
+.brand-text span{display:block;font-weight:500;font-size:10px;color:var(--gray);letter-spacing:0.1em;text-transform:uppercase}
+.sidebar-nav{flex:1;padding:14px 0;overflow-y:auto}
+.nav-section-label{font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--gray-dim);padding:10px 20px 6px}
+.nav-item{display:flex;align-items:center;gap:12px;padding:10px 20px;cursor:pointer;color:var(--text-dim);font-size:15px;font-weight:500;transition:all 0.2s;border-left:2px solid transparent;text-decoration:none}
+.nav-item:hover{background:var(--green-glow);color:var(--white)}
+.nav-item.active{background:rgba(0,230,118,0.08);color:var(--green);border-left-color:var(--green)}
+.nav-icon{width:17px;height:17px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sidebar-footer{padding:14px 20px;border-top:1px solid var(--green-border)}
+.user-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.user-avatar{width:32px;height:32px;border-radius:50%;background:rgba(0,230,118,0.1);border:1px solid var(--green-border-strong);display:flex;align-items:center;justify-content:center;font-family:'Montserrat',sans-serif;font-weight:700;font-size:14px;color:var(--green);flex-shrink:0}
+.user-info{flex:1;min-width:0}
+.user-name{font-size:14px;font-weight:600;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-role{font-size:10px;color:var(--gray);letter-spacing:0.08em;text-transform:uppercase}
+.btn-signout{width:100%;padding:8px;background:rgba(255,82,82,0.06);border:1px solid rgba(255,82,82,0.15);border-radius:7px;color:rgba(255,130,130,0.7);font-family:'Inter',sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-signout:hover{background:rgba(255,82,82,0.12);border-color:rgba(255,82,82,0.3);color:#FF8A80}
+
+.topbar{position:fixed;top:0;left:var(--sidebar-w);right:0;height:60px;background:var(--topbar-bg);border-bottom:1px solid var(--green-border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;z-index:90;gap:12px}
+.topbar-left{display:flex;align-items:center;gap:14px}
+.menu-toggle{display:none;background:none;border:none;cursor:pointer;padding:6px;border-radius:6px;color:var(--gray)}
+.menu-toggle svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.page-title{font-family:'Montserrat',sans-serif;font-weight:800;font-size:16px;color:var(--white);letter-spacing:0.04em}
+.btn-print{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;background:rgba(0,230,118,0.08);color:var(--green);font-family:'Montserrat',sans-serif;font-weight:700;font-size:12px;border-radius:7px;border:1px solid var(--green-border-strong);cursor:pointer;transition:all 0.2s;letter-spacing:0.04em;text-transform:uppercase}
+.btn-print:hover{background:rgba(0,230,118,0.15)}
+.btn-print svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+.main{margin-left:var(--sidebar-w);padding-top:60px;min-height:100vh;position:relative;z-index:1}
+.main-inner{padding:24px}
+
+/* FILTER CARD */
+.filter-card{background:var(--bg-card);border:1px solid var(--green-border);border-radius:10px;padding:18px 20px;margin-bottom:24px}
+.filter-card-title{font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:14px}
+.filter-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.filter-group{display:flex;flex-direction:column;gap:5px;min-width:130px}
+.filter-group label{font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.08em}
+.filter-select,.filter-date{padding:9px 12px;border:1px solid var(--green-border);border-radius:7px;font-family:'Inter',sans-serif;font-size:12.5px;color:var(--text);background:var(--bg-input);outline:none;cursor:pointer;transition:border-color 0.2s;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%236B8F71' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;padding-right:28px}
+.filter-date{background-image:none;padding-right:12px}
+.filter-select:focus,.filter-date:focus{border-color:var(--green-dim)}
+.btn-apply{padding:9px 20px;background:linear-gradient(135deg,#00C853,#00A846);color:#050D05;font-family:'Montserrat',sans-serif;font-weight:800;font-size:12px;border:none;border-radius:7px;cursor:pointer;transition:all 0.2s;white-space:nowrap;align-self:flex-end;text-transform:uppercase;letter-spacing:0.04em}
+.btn-apply:hover{background:linear-gradient(135deg,#00E676,#00C853);box-shadow:0 4px 14px rgba(0,200,83,0.3)}
+
+/* SUMMARY */
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:24px}
+.sum-card{background:var(--bg-card);border:1px solid var(--green-border);border-radius:10px;padding:16px;position:relative;overflow:hidden;transition:all 0.2s}
+.sum-card:hover{border-color:var(--green-border-strong);box-shadow:0 0 16px rgba(0,230,118,0.07)}
+.sum-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--green-dim),transparent);opacity:0.5}
+.sum-label{font-size:10px;color:var(--text-dim);font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px}
+.sum-value{font-family:'Montserrat',sans-serif;font-weight:800;font-size:24px;color:var(--white);line-height:1}
+.sum-sub{font-size:11px;color:var(--gray);margin-top:4px}
+
+/* REPORT SECTIONS */
+.report-section{background:var(--bg-card);border:1px solid var(--green-border);border-radius:12px;overflow:hidden;margin-bottom:20px}
+.report-section-header{padding:14px 20px;border-bottom:1px solid var(--green-border);display:flex;align-items:center;justify-content:space-between}
+.report-section-title{font-family:'Montserrat',sans-serif;font-weight:700;font-size:14px;color:var(--white);letter-spacing:0.04em}
+.report-count{font-size:11px;color:var(--text-dim);font-weight:500}
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:500px}
+thead th{background:rgba(0,230,118,0.04);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-dim);padding:11px 16px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--green-border)}
+tbody tr{border-bottom:1px solid rgba(0,230,118,0.06);transition:background 0.15s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--green-glow)}
+tbody td{padding:12px 16px;font-size:15px;color:var(--text);vertical-align:middle}
+.td-name{font-weight:600;color:var(--white)}
+.td-amount{font-family:'Montserrat',sans-serif;font-weight:700;color:var(--white)}
+.td-balance{font-family:'Montserrat',sans-serif;font-weight:700;color:#FF8A80}
+.td-balance.clear{color:var(--green)}
+.td-rank{font-family:'Montserrat',sans-serif;font-weight:800;font-size:14px;color:var(--green);width:32px}
+
+.progress-wrap{display:flex;align-items:center;gap:8px}
+.progress-bar-bg{flex:1;height:5px;background:rgba(0,230,118,0.1);border-radius:3px;overflow:hidden;min-width:50px}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--green-dim),var(--green));border-radius:3px;transition:width 0.4s}
+.progress-pct{font-size:11px;color:var(--text-dim);font-weight:600;white-space:nowrap}
+
+.status-badge{display:inline-block;padding:3px 10px;border-radius:100px;font-size:10px;font-weight:700;white-space:nowrap}
+.status-badge.pending{background:rgba(251,183,36,0.1);color:#FBB724;border:1px solid rgba(251,183,36,0.2)}
+.status-badge.assigned{background:rgba(59,130,246,0.1);color:#60A5FA;border:1px solid rgba(59,130,246,0.2)}
+.status-badge.completed{background:rgba(0,230,118,0.1);color:var(--green);border:1px solid rgba(0,230,118,0.2)}
+.status-badge.paid{background:rgba(0,200,83,0.15);color:#69F0AE;border:1px solid rgba(0,200,83,0.25)}
+.status-badge.completed-awaiting-verification{background:rgba(96,165,250,0.12);color:#60A5FA;border:1px solid rgba(96,165,250,0.25)}
+.status-badge.resolved{background:rgba(0,230,118,0.15);color:var(--green);border:1px solid rgba(0,230,118,0.3)}
+.status-badge.lost{background:rgba(255,82,82,0.1);color:#FF8A80;border:1px solid rgba(255,82,82,0.25)}
+.status-badge.pending-deduction{background:rgba(251,146,60,0.12);color:#FB923C;border:1px solid rgba(251,146,60,0.28)}
+.status-badge.deducted{background:rgba(192,132,252,0.12);color:#C084FC;border:1px solid rgba(192,132,252,0.28)}
+.status-badge.waived{background:rgba(148,163,184,0.12);color:#94A3B8;border:1px solid rgba(148,163,184,0.25)}
+.pagination{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-top:1px solid var(--green-border);gap:10px;flex-wrap:wrap}
+.pagination-info{font-size:12px;color:var(--text-dim)}
+.pagination-btns{display:flex;gap:6px;flex-wrap:wrap}
+.page-btn{padding:6px 12px;border:1px solid var(--green-border);border-radius:6px;font-size:12px;font-weight:600;color:var(--text-dim);background:transparent;cursor:pointer;transition:all 0.2s}
+.page-btn:hover:not(:disabled){border-color:var(--green-border-strong);color:var(--green)}
+.page-btn:disabled{opacity:0.35;cursor:not-allowed}
+.page-btn.active{background:var(--green-dim);color:#050D05;border-color:var(--green-dim)}
+.pen-actions{display:flex;gap:6px;flex-wrap:nowrap}
+.pen-btn{padding:5px 10px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;background:rgba(0,230,118,0.08);color:var(--green);border:1px solid var(--green-border-strong);transition:all 0.2s}
+.pen-btn:hover{background:rgba(0,230,118,0.16)}
+.pen-btn.waive{background:rgba(148,163,184,0.1);color:#94A3B8;border-color:rgba(148,163,184,0.3)}
+.pen-btn.waive:hover{background:rgba(148,163,184,0.2)}
+.pen-btn.pend{background:rgba(251,146,60,0.1);color:#FB923C;border-color:rgba(251,146,60,0.3)}
+.pen-btn.pend:hover{background:rgba(251,146,60,0.2)}
+
+.empty-row td{text-align:center;color:var(--gray);padding:32px;font-size:14px}
+
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:99}
+
+@media print{
+  .sidebar,.topbar,.filter-card,.sidebar-overlay,.btn-print,.menu-toggle{display:none!important}
+  .main{margin-left:0;padding-top:0;background:#fff}
+  .main-inner{padding:0}
+  body{background:#fff;color:#111}
+  .report-section{break-inside:avoid;border:1px solid #ccc;margin-bottom:16px;background:#fff}
+  .summary-grid{grid-template-columns:repeat(4,1fr)}
+  thead th{background:#f3f4f6;color:#374151}
+  tbody td{color:#111}
+  .td-name,.td-amount{color:#111}
+  .sum-value{color:#111}
+}
+
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .sidebar-overlay.show{display:block}
+  .topbar{left:0}
+  .main{margin-left:0}
+  .menu-toggle{display:flex}
+  .main-inner{padding:16px}
+  .filter-row{gap:8px}
+  .filter-group{min-width:110px}
+}
+@media print{.pagination,.pen-col-action{display:none!important}}
+body.tech-mode .admin-nav,body.tech-mode .nav-section-label{display:none!important}
+body:not(.tech-mode) .tech-nav{display:none!important}
+body.tech-mode .admin-only{display:none!important}
+body:not(.tech-mode) .tech-only{display:none!important}
+.set-wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.set-card{background:var(--bg-card);border:1px solid var(--green-border);border-radius:12px;overflow:hidden}
+.set-head{padding:14px 20px;border-bottom:1px solid var(--green-border)}
+.set-title{font-family:'Montserrat',sans-serif;font-weight:700;font-size:14px;color:var(--white);letter-spacing:0.04em}
+.set-desc{font-size:12px;color:var(--text-dim);margin-top:4px;line-height:1.5}
+.set-body{padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+.f-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.f-group{display:flex;flex-direction:column;gap:5px;min-width:0}
+.f-group label{font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.08em}
+.f-input{padding:10px 12px;border:1px solid var(--green-border);border-radius:7px;font-family:'Inter',sans-serif;font-size:14px;color:var(--text);background:var(--bg-input);outline:none;width:100%}
+.f-input:focus{border-color:var(--green-dim)}
+.f-input[readonly]{opacity:0.7}
+.f-hint{font-size:11.5px;color:var(--text-dim);line-height:1.5}
+.s-btn{padding:10px 18px;background:linear-gradient(135deg,#00C853,#00A846);color:#050D05;font-family:'Montserrat',sans-serif;font-weight:800;font-size:12px;border:none;border-radius:7px;cursor:pointer;align-self:flex-start}
+.s-btn:disabled{opacity:0.5;cursor:default}
+.s-btn.alt{background:rgba(0,230,118,0.08);color:var(--green);border:1px solid var(--green-border-strong)}
+.s-btn.sm{padding:6px 12px;font-size:11px}
+.s-btn.warn{background:rgba(255,82,82,0.08);color:#FF8A80;border:1px solid rgba(255,82,82,0.3)}
+.s-actions{display:flex;gap:8px;flex-wrap:wrap}
+.prof-row{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.avatar-lg{width:84px;height:84px;border-radius:50%;background:rgba(0,230,118,0.1) center/cover no-repeat;border:2px solid var(--green-border-strong);display:flex;align-items:center;justify-content:center;font-family:'Montserrat',sans-serif;font-weight:800;font-size:30px;color:var(--green);flex-shrink:0}
+.b-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid rgba(0,230,118,0.08);flex-wrap:wrap}
+.b-row:last-child{border-bottom:none}
+.b-name{font-weight:600;color:var(--white);font-size:14px}
+.b-badge{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:100px;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;background:rgba(0,230,118,0.1);color:var(--green);border:1px solid var(--green-border)}
+.b-badge.off{background:rgba(148,163,184,0.1);color:#94A3B8;border-color:rgba(148,163,184,0.25)}
+.b-add{display:flex;gap:8px;margin-top:6px}
+.b-add .f-input{flex:1}
+.sw-row{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.sw{position:relative;width:46px;height:26px;flex-shrink:0}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:#26402A;border-radius:26px;cursor:pointer;transition:0.2s}
+.sw span::before{content:'';position:absolute;width:20px;height:20px;left:3px;top:3px;background:#C8E6C9;border-radius:50%;transition:0.2s}
+.sw input:checked+span{background:var(--green-dim)}
+.sw input:checked+span::before{transform:translateX(20px)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid rgba(0,230,118,0.08);font-size:14px}
+.kv:last-child{border-bottom:none}
+.kv b{color:var(--white)}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#0C160C;border:1px solid var(--green-border-strong);color:var(--white);padding:11px 18px;border-radius:9px;font-size:13px;z-index:999;opacity:0;pointer-events:none;transition:opacity 0.25s;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+#toast.err{border-color:rgba(255,82,82,0.5);color:#FF8A80}
+@media(max-width:600px){.f-row{grid-template-columns:1fr}}
+.status-badge.pending-approval{background:rgba(251,183,36,0.1);color:#FBB724;border:1px solid rgba(251,183,36,0.2)}
+.status-badge.approved{background:rgba(0,230,118,0.12);color:var(--green);border:1px solid rgba(0,230,118,0.3)}
+.status-badge.rejected{background:rgba(255,82,82,0.1);color:#FF8A80;border:1px solid rgba(255,82,82,0.25)}
+.ps-bar{height:8px;background:rgba(0,230,118,0.1);border-radius:5px;overflow:hidden;position:relative;min-width:90px}
+.ps-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;display:block}
+.ps-bar i.pend{background:rgba(251,183,36,0.45)}
+.ps-bar i.ok{background:linear-gradient(90deg,var(--green-dim),var(--green))}
+.ps-kpi-top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.ps-kpi-big{font-family:'Montserrat',sans-serif;font-weight:800;font-size:26px;color:var(--white)}
+.ps-mini{font-size:12px;color:var(--text-dim)}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:300;align-items:center;justify-content:center;padding:20px}
+.modal-bg.open{display:flex}
+.modal{background:var(--bg-card);border-radius:14px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;border:1px solid var(--green-border)}
+.modal-header{padding:16px 20px;border-bottom:1px solid var(--green-border);font-family:'Montserrat',sans-serif;font-weight:700;color:var(--white);font-size:15px}
+.modal-body{padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.modal-footer{padding:14px 20px;border-top:1px solid var(--green-border);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.m-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.m-item span{display:block;font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-dim);margin-bottom:2px}
+.m-item b{color:var(--white);font-weight:500;font-size:14px;word-break:break-word}
+.s-btn.ok{background:linear-gradient(135deg,#00C853,#00A846)}
+.s-btn.no{background:rgba(255,82,82,0.12);color:#FF8A80;border:1px solid rgba(255,82,82,0.35)}
+tbody tr.clickable{cursor:pointer}
+@media(max-width:600px){.m-grid{grid-template-columns:1fr}}
+body:not(.role-ready) main{visibility:hidden}
+.status-badge.approved{background:rgba(0,230,118,0.12);color:var(--green);border:1px solid rgba(0,230,118,0.3)}
+.status-badge.pending-approval{background:rgba(251,183,36,0.1);color:#FBB724;border:1px solid rgba(251,183,36,0.2)}
+.status-badge.reversed{background:rgba(148,163,184,0.12);color:#94A3B8;border:1px solid rgba(148,163,184,0.25)}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:300;align-items:center;justify-content:center;padding:20px}
+.modal-bg.open{display:flex}
+.modal{background:var(--bg-card);border-radius:14px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;border:1px solid var(--green-border)}
+.modal-header{padding:16px 20px;border-bottom:1px solid var(--green-border);font-family:'Montserrat',sans-serif;font-weight:700;color:var(--white);font-size:15px}
+.modal-body{padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.modal-footer{padding:14px 20px;border-top:1px solid var(--green-border);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.s-btn.no{background:rgba(255,82,82,0.12);color:#FF8A80;border:1px solid rgba(255,82,82,0.35)}
+.act{display:flex;gap:6px;flex-wrap:nowrap}
+.act button{padding:5px 10px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;background:rgba(0,230,118,0.08);color:var(--green);border:1px solid var(--green-border-strong)}
+.act button.rev{background:rgba(255,82,82,0.08);color:#FF8A80;border-color:rgba(255,82,82,0.3)}
+.act button.hist{background:rgba(148,163,184,0.1);color:#94A3B8;border-color:rgba(148,163,184,0.3)}
+.log-item{border:1px solid var(--green-border);border-radius:9px;padding:10px 12px;font-size:13px;line-height:1.5}
+.log-item b{color:var(--white)}
+.log-item .m{font-size:11px;color:var(--text-dim)}
+.recon{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px}
+.recon .ok{color:var(--green);font-weight:700}.recon .bad{color:#FF8A80;font-weight:700}
+tr.reversed td{opacity:.55}
+body:not(.role-ready) main{visibility:hidden}
+</style>
+</head>
+<body>
+
+<div class="sidebar-overlay" id="overlay"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <img src="https://res.cloudinary.com/hztm3zo8/image/upload/v1782422764/FB_IMG_1781877214514_qq7dt6.jpg" alt="Ecolife">
+    <div class="brand-text">ECOLIFE <span>Operations System</span></div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+    <a class="nav-item" href="../dashboard/">
+      <svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </a>
+    <a class="nav-item" href="../bookings/">
+      <svg class="nav-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Bookings
+    </a>
+    <a class="nav-item" href="../new-booking/">
+      <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      New Booking
+    </a>
+    <div class="nav-section-label">Management</div>
+    <a class="nav-item" href="../technicians/">
+      <svg class="nav-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Technicians
+    </a>
+    <a class="nav-item" href="../earnings/">
+      <svg class="nav-icon" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      Earnings
+    </a>
+    <a class="nav-item" href="../product-sales/">
+      <svg class="nav-icon" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      Product Sales
+    </a>
+    <a class="nav-item" href="../finance/">
+      <svg class="nav-icon" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/></svg>
+      Finance
+    </a>
+    <a class="nav-item active" href="../expenses/">
+      <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/><polyline points="12 8 12 16 12 8"/><path d="M9 14l3 3 3-3"/></svg>
+      Expenses
+    </a>
+    <a class="nav-item" href="../reports/">
+      <svg class="nav-icon" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Reports
+    </a>
+    <a class="nav-item" href="../settings/">
+      <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Settings
+    </a>
+    <a class="nav-item" href="../changelog/">
+      <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Changelog
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-row">
+      <div class="user-avatar" id="userAvatar">E</div>
+      <div class="user-info">
+        <div class="user-name" id="userName">Loading...</div>
+        <div class="user-role">Admin</div>
+      </div>
+    </div>
+    <button class="btn-signout" id="signOutBtn">
+      <svg style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Sign Out
+    </button>
+  </div>
+</aside>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <button class="menu-toggle" id="menuToggle">
+      <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <span class="page-title">Expenses</span>
+  </div>
+  <button class="btn-print" onclick="window.print()">Print</button>
+</div>
+
+<main class="main">
+  <div class="main-inner">
+
+    <div class="summary-grid">
+      <div class="sum-card"><div class="sum-label">Expenses This Month</div><div class="sum-value" id="cMonth" style="color:#FF8A80">0</div><div class="sum-sub" id="cMonthSub"></div></div>
+      <div class="sum-card"><div class="sum-label">Expenses All Time</div><div class="sum-value" id="cAll">0</div><div class="sum-sub" id="cAllSub"></div></div>
+      <div class="sum-card"><div class="sum-label">Pending Approval</div><div class="sum-value" id="cPend" style="color:#FBB724">0</div><div class="sum-sub" id="cPendSub"></div></div>
+      <div class="sum-card"><div class="sum-label">Reconciliation</div><div class="sum-value" id="cRec" style="font-size:18px;line-height:1.3">--</div><div class="sum-sub" id="cRecSub"></div></div>
+    </div>
+
+    <div class="set-card" style="margin-bottom:18px">
+      <div class="set-head"><div class="set-title">Record an Expense</div><div class="set-desc">An approved expense is deducted from the primary account straight away and shows on the Finance dashboard. Every entry gets a transaction reference.</div></div>
+      <div class="set-body">
+        <div class="f-row">
+          <div class="f-group"><label>Date *</label><input class="f-input" id="eDate" type="date"></div>
+          <div class="f-group"><label>Amount (KSh) *</label><input class="f-input" id="eAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="0"></div>
+        </div>
+        <div class="f-row">
+          <div class="f-group"><label>Category *</label><select class="f-input" id="eCat"><option value="">Select category</option></select></div>
+          <div class="f-group"><label>Paid From (Finance department) *</label><select class="f-input" id="eDept"></select><span class="f-hint">Which share of the sales split this expense is charged to.</span></div>
+        </div>
+        <div class="f-row">
+          <div class="f-group"><label>Payment Reference</label><input class="f-input" id="eRef" maxlength="40" placeholder="e.g. M-Pesa code or receipt number"></div>
+          <div class="f-group"><label>Status</label><select class="f-input" id="eStatus"><option value="Approved">Approved (deduct now)</option><option value="Pending">Pending (not deducted yet)</option></select></div>
+        </div>
+        <div class="f-group"><label>Description *</label><input class="f-input" id="eDesc" maxlength="160" placeholder="What was this expense for?"></div>
+        <div class="f-group"><label>Receipt or Proof of Payment</label><input class="f-input" id="eFile" type="file" accept="image/*,application/pdf"><span class="f-hint" id="eFileHint">Photo or PDF, up to 10 MB. Optional but recommended.</span></div>
+        <button class="s-btn" id="saveBtn" type="button">Record Expense</button>
+      </div>
+    </div>
+
+    <div class="filter-card">
+      <div class="filter-card-title">Filter expenses</div>
+      <div class="filter-row">
+        <div class="filter-group"><label>Month</label><input class="filter-date" type="month" id="fMonth"></div>
+        <div class="filter-group"><label>Category</label><select class="filter-select" id="fCat"><option value="all">All Categories</option></select></div>
+        <div class="filter-group"><label>Status</label><select class="filter-select" id="fStatus"><option value="all">All Statuses</option><option>Approved</option><option>Pending</option><option>Reversed</option></select></div>
+        <div class="filter-group"><label>Search</label><input class="filter-date" id="fSearch" placeholder="Description or reference" style="cursor:text"></div>
+        <button class="btn-apply" id="fAll" type="button" style="background:rgba(0,230,118,0.08);color:#00E676;border:1px solid rgba(0,230,118,0.35)">All Time</button>
+      </div>
+    </div>
+
+    <div class="report-section">
+      <div class="report-section-header"><span class="report-section-title">Expense Records</span><span class="report-count" id="tCount"></span></div>
+      <div class="table-scroll"><table style="min-width:1100px">
+        <thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Reference</th><th>Txn Ref</th><th>Amount (KSh)</th><th>Paid From</th><th>Status</th><th>Receipt</th><th class="pen-col-action">Actions</th></tr></thead>
+        <tbody id="tBody"><tr class="empty-row"><td colspan="10">Loading...</td></tr></tbody>
+      </table></div>
+      <div class="pagination"><span class="pagination-info" id="tInfo"></span><div class="pagination-btns" id="tBtns"></div></div>
+    </div>
+
+    <div class="report-section">
+      <div class="report-section-header"><span class="report-section-title">Transaction Log and Reconciliation</span><span class="report-count" id="lCount"></span></div>
+      <div style="padding:14px 20px" class="recon" id="reconLine"></div>
+      <div class="table-scroll"><table style="min-width:900px">
+        <thead><tr><th>When</th><th>Txn Ref</th><th>Action</th><th>Category</th><th>Effect on Balance (KSh)</th><th>By</th><th>Reason</th></tr></thead>
+        <tbody id="lBody"></tbody>
+      </table></div>
+      <div class="f-hint" style="padding:10px 20px 16px">Showing the latest 30 entries. Entries can never be edited or deleted, so this is a permanent audit trail.</div>
+    </div>
+
+  </div>
+</main>
+
+<div class="modal-bg" id="editModal">
+  <div class="modal">
+    <div class="modal-header">Edit Expense</div>
+    <div class="modal-body">
+      <div class="f-row">
+        <div class="f-group"><label>Date</label><input class="f-input" id="mDate" type="date"></div>
+        <div class="f-group"><label>Amount (KSh)</label><input class="f-input" id="mAmount" type="number" min="1" step="1"></div>
+      </div>
+      <div class="f-row">
+        <div class="f-group"><label>Category</label><select class="f-input" id="mCat"></select></div>
+        <div class="f-group"><label>Paid From</label><select class="f-input" id="mDept"></select></div>
+      </div>
+      <div class="f-group"><label>Payment Reference</label><input class="f-input" id="mRef" maxlength="40"></div>
+      <div class="f-group"><label>Description</label><input class="f-input" id="mDesc" maxlength="160"></div>
+      <div class="f-group"><label>Replace Receipt (optional)</label><input class="f-input" id="mFile" type="file" accept="image/*,application/pdf"></div>
+      <div class="f-group"><label>Reason for edit *</label><input class="f-input" id="mReason" maxlength="200" placeholder="Why is this being changed?"></div>
+    </div>
+    <div class="modal-footer"><button class="s-btn alt" id="mCancel" type="button">Cancel</button><button class="s-btn" id="mSave" type="button">Save Changes</button></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="revModal">
+  <div class="modal">
+    <div class="modal-header">Reverse Expense</div>
+    <div class="modal-body">
+      <div class="f-hint" id="rvInfo"></div>
+      <div class="f-group"><label>Reason for reversal *</label><input class="f-input" id="rvReason" maxlength="200" placeholder="e.g. Recorded twice, wrong amount"></div>
+      <div class="f-hint">The amount returns to the primary account. The record stays in the log and cannot be deleted.</div>
+    </div>
+    <div class="modal-footer"><button class="s-btn alt" id="rvCancel" type="button">Cancel</button><button class="s-btn no" id="rvConfirm" type="button">Reverse Expense</button></div>
+  </div>
+</div>
+
+<div class="modal-bg" id="histModal">
+  <div class="modal">
+    <div class="modal-header" id="hTitle">History</div>
+    <div class="modal-body" id="hBody"></div>
+    <div class="modal-footer"><button class="s-btn alt" id="hClose" type="button">Close</button></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
+  import { getFirestore, collection, getDocs, doc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBxi76PxDat-G5bjcUQ2MmPe0mGcTE-izs",
+    authDomain: "ecolife-system-ff2d6.firebaseapp.com",
+    databaseURL: "https://ecolife-system-ff2d6-default-rtdb.firebaseio.com",
+    projectId: "ecolife-system-ff2d6",
+    storageBucket: "ecolife-system-ff2d6.firebasestorage.app",
+    messagingSenderId: "421807560122",
+    appId: "1:421807560122:web:877a49223b03ba4a477983"
+  };
+  const app  = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db   = getFirestore(app);
+  const ADMIN_EMAIL = 'ecolifepestguard@gmail.com';
+  const CLOUD_URL = 'https://api.cloudinary.com/v1_1/hztm3zo8/auto/upload';
+  const CLOUD_PRESET = 'Ecolife_Unsigned';
+  const MAX_BYTES = 10 * 1024 * 1024;
+
+  const CATS = ['Advertising & Marketing','Chemicals & Pest Control Products','Technician Commissions','Salaries & Wages','Fuel & Transport','Lodging & Accommodation','Airtime & Communication','Staff Lunch & Meals','Motorcycle Lease','Vehicle & Motorcycle Maintenance','Office & Branch Rent','Electricity & Water','Internet Expenses','Equipment & Machinery','Protective Clothing (PPE)','Staff Welfare','Licences & Compliance (PCLB/NEMA)','Software & Website Maintenance','Bank & M-Pesa Charges','Repairs & Maintenance','Office Supplies & Stationery','Customer Refunds & Compensation','Insurance Expenses','Taxes & Statutory Payments','General & Miscellaneous Expenses'];
+  const DEPTS = [
+    { key:'ecolife', name:'Ecolife' }, { key:'technicians', name:'Technicians' }, { key:'preps', name:'Preparations (Preps)' },
+    { key:'logistics', name:'Logistics' }, { key:'ads', name:'Advertising & Marketing (Ads)' }, { key:'director', name:'Director' }
+  ];
+  const DEFAULT_DEPT = { 'Advertising & Marketing':'ads', 'Chemicals & Pest Control Products':'preps', 'Technician Commissions':'technicians', 'Fuel & Transport':'logistics', 'Lodging & Accommodation':'logistics', 'Motorcycle Lease':'logistics', 'Vehicle & Motorcycle Maintenance':'logistics' };
+  const deptName = k => (DEPTS.find(d => d.key === k) || DEPTS[0]).name;
+
+  let me = '';
+  let expenses = [], logs = [];
+  let page = 1, printAll = false, busy = false, revId = null, editId = null;
+  const PER = 15;
+  const $ = id => document.getElementById(id);
+  const num = v => parseFloat(v) || 0;
+  const kes = v => Math.round(num(v)).toLocaleString('en-KE');
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  const iso = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const pd = s => { const p = String(s).split('-'); return new Date(+p[0], +p[1]-1, +p[2]); };
+  const fDate = s => s ? pd(s).toLocaleDateString('en-KE',{day:'2-digit',month:'short',year:'numeric'}) : '';
+  const norm = s => String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
+  function toast(msg, bad){ const t = $('toast'); t.textContent = msg; t.className = 'show'+(bad?' err':''); clearTimeout(toast._t); toast._t = setTimeout(() => { t.className = ''; }, 3500); }
+
+  $('menuToggle').addEventListener('click', () => { $('sidebar').classList.toggle('open'); $('overlay').classList.toggle('show'); });
+  $('overlay').addEventListener('click', () => { $('sidebar').classList.remove('open'); $('overlay').classList.remove('show'); });
+  $('signOutBtn').addEventListener('click', async () => { await signOut(auth); window.location.href = '../'; });
+
+  function fillSelects(){
+    const opts = CATS.map(c => '<option>'+esc(c)+'</option>').join('');
+    $('eCat').innerHTML = '<option value="">Select category</option>'+opts;
+    $('mCat').innerHTML = opts;
+    $('fCat').innerHTML = '<option value="all">All Categories</option>'+opts;
+    const dopts = DEPTS.map(d => '<option value="'+d.key+'">'+esc(d.name)+'</option>').join('');
+    $('eDept').innerHTML = dopts; $('mDept').innerHTML = dopts;
+  }
+
+  onAuthStateChanged(auth, async (user) => {
+    if(!user){ window.location.href = '../'; return; }
+    if(user.email !== ADMIN_EMAIL){ window.location.href = '../dashboard/'; return; }
+    me = user.email;
+    document.body.classList.add('role-ready');
+    $('userAvatar').textContent = user.email.charAt(0).toUpperCase();
+    $('userName').textContent = user.email.split('@')[0];
+    fillSelects();
+    $('eDate').value = iso(new Date());
+    $('eDept').value = 'ecolife';
+    $('fMonth').value = iso(new Date()).slice(0,7);
+    await load();
+  });
+
+  async function load(){
+    try{
+      const e = await getDocs(collection(db,'expenses'));
+      expenses = e.docs.map(d => Object.assign({ id:d.id }, d.data()));
+    }catch(err){ console.error(err); $('tBody').innerHTML = '<tr class="empty-row"><td colspan="10">Could not load expenses. Check that the new Firestore rules are published, then refresh.</td></tr>'; return; }
+    try{
+      const l = await getDocs(collection(db,'expenselog'));
+      logs = l.docs.map(d => Object.assign({ id:d.id }, d.data()));
+    }catch(err){ console.error(err); logs = []; }
+    render();
+  }
+
+  /* ---------- helpers ---------- */
+  function newTxn(){
+    const d = iso(new Date()).replace(/-/g,'');
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    for(let n=0;n<20;n++){
+      let r = ''; for(let i=0;i<4;i++) r += chars[Math.floor(Math.random()*chars.length)];
+      const t = 'TXN-'+d+'-'+r;
+      if(!expenses.some(x => x.txnRef === t)) return t;
+    }
+    return 'TXN-'+d+'-'+Date.now().toString(36).toUpperCase();
+  }
+  function live(){ return expenses.filter(e => e.status !== 'Reversed'); }
+  function refClash(ref, exceptId){
+    const r = norm(ref); if(!r) return null;
+    return live().find(e => e.id !== exceptId && norm(e.paymentRef) === r) || null;
+  }
+  function sameClash(d, exceptId){
+    return live().find(e => e.id !== exceptId && e.date === d.date && num(e.amount) === num(d.amount) && e.category === d.category && norm(e.description) === norm(d.description)) || null;
+  }
+  async function upload(file){
+    if(!file) return null;
+    if(file.size > MAX_BYTES) throw new Error('Receipt is larger than 10 MB.');
+    const fd = new FormData(); fd.append('file', file); fd.append('upload_preset', CLOUD_PRESET);
+    const r = await fetch(CLOUD_URL, { method:'POST', body:fd });
+    const j = await r.json();
+    if(!r.ok || !j.secure_url) throw new Error((j.error && j.error.message) || 'Receipt upload failed.');
+    return { url:j.secure_url, name:file.name };
+  }
+  function logEntry(ex, action, effect, extra){
+    return Object.assign({
+      expenseId: ex.id, txnRef: ex.txnRef, action, amountEffect: effect, amount: num(ex.amount), category: ex.category,
+      status: ex.status, by: me, at: serverTimestamp(), atISO: new Date().toISOString()
+    }, extra || {});
+  }
+
+  /* ---------- record ---------- */
+  $('eCat').addEventListener('change', () => { $('eDept').value = DEFAULT_DEPT[$('eCat').value] || 'ecolife'; });
+  $('eFile').addEventListener('change', () => {
+    const f = $('eFile').files[0];
+    $('eFileHint').textContent = f ? (f.size > MAX_BYTES ? 'File is over 10 MB. Choose a smaller one.' : f.name) : 'Photo or PDF, up to 10 MB. Optional but recommended.';
+  });
+
+  $('saveBtn').addEventListener('click', async () => {
+    if(busy) return;
+    const d = { date:$('eDate').value, amount:Math.round(num($('eAmount').value)), category:$('eCat').value, fundSource:$('eDept').value,
+      paymentRef:$('eRef').value.trim(), description:$('eDesc').value.trim() };
+    const status = $('eStatus').value === 'Pending' ? 'Pending' : 'Approved';
+    if(!d.date || !d.category || !d.description || d.amount < 1){ toast('Fill in date, amount, category and description.', true); return; }
+    if(refClash(d.paymentRef)){ toast('That payment reference is already recorded on another expense.', true); return; }
+    if(sameClash(d) && !confirm('An expense with the same date, amount, category and description already exists. Record it anyway?')) return;
+    busy = true; $('saveBtn').disabled = true; $('saveBtn').textContent = 'Saving...';
+    try{
+      const rec = await upload($('eFile').files[0]);
+      const ref = doc(collection(db,'expenses'));
+      const ex = Object.assign({ id:ref.id }, d, { status, txnRef:newTxn(), receiptUrl:rec?rec.url:'', receiptName:rec?rec.name:'', createdBy:me });
+      const { id, ...data } = ex;
+      data.createdAt = serverTimestamp(); data.updatedAt = serverTimestamp();
+      if(status === 'Approved'){ data.approvedAt = serverTimestamp(); data.approvedBy = me; }
+      const lr = doc(collection(db,'expenselog'));
+      const le = logEntry(ex, status === 'Approved' ? 'Recorded and approved' : 'Recorded (pending)', status === 'Approved' ? -d.amount : 0, { reason:'' });
+      const b = writeBatch(db); b.set(ref, data); b.set(lr, le); await b.commit();
+      expenses.push(ex); logs.push(Object.assign({ id:lr.id }, le));
+      $('eAmount').value = ''; $('eRef').value = ''; $('eDesc').value = ''; $('eFile').value = ''; $('eCat').value = ''; $('eDept').value = 'ecolife';
+      $('eFileHint').textContent = 'Photo or PDF, up to 10 MB. Optional but recommended.';
+      page = 1; render();
+      toast(status === 'Approved' ? 'Expense recorded and deducted from the primary account.' : 'Expense saved as pending.');
+    }catch(err){ console.error(err); toast(err.message || 'Could not save. Nothing was recorded.', true); }
+    busy = false; $('saveBtn').disabled = false; $('saveBtn').textContent = 'Record Expense';
+  });
+
+  /* ---------- table ---------- */
+  ['fMonth','fCat','fStatus'].forEach(id => $(id).addEventListener('change', () => { page = 1; render(); }));
+  $('fSearch').addEventListener('input', () => { page = 1; render(); });
+  $('fAll').addEventListener('click', () => { $('fMonth').value = ''; $('fCat').value = 'all'; $('fStatus').value = 'all'; $('fSearch').value = ''; page = 1; render(); });
+
+  function filtered(){
+    const m = $('fMonth').value, c = $('fCat').value, st = $('fStatus').value, q = norm($('fSearch').value);
+    return expenses.filter(e => (!m || String(e.date).slice(0,7) === m) && (c === 'all' || e.category === c) && (st === 'all' || e.status === st)
+      && (!q || norm(e.description).includes(q) || norm(e.paymentRef).includes(q) || norm(e.txnRef).includes(q)))
+      .sort((a,b) => String(b.date).localeCompare(String(a.date)) || String(b.txnRef).localeCompare(String(a.txnRef)));
+  }
+  const badge = s => '<span class="status-badge '+(s==='Approved'?'approved':s==='Pending'?'pending-approval':'reversed')+'">'+esc(s)+'</span>';
+
+  function render(){
+    const approved = expenses.filter(e => e.status === 'Approved');
+    const month = iso(new Date()).slice(0,7);
+    const mSum = approved.filter(e => String(e.date).slice(0,7) === month).reduce((t,e) => t + num(e.amount), 0);
+    const aSum = approved.reduce((t,e) => t + num(e.amount), 0);
+    const pend = expenses.filter(e => e.status === 'Pending');
+    $('cMonth').textContent = kes(mSum); $('cMonthSub').textContent = 'Approved, this month';
+    $('cAll').textContent = kes(aSum); $('cAllSub').textContent = approved.length+' approved expense'+(approved.length!==1?'s':'');
+    $('cPend').textContent = kes(pend.reduce((t,e) => t + num(e.amount), 0)); $('cPendSub').textContent = pend.length+' awaiting approval';
+    const eff = logs.reduce((t,l) => t + num(l.amountEffect), 0);
+    const ok = Math.round(eff) === -Math.round(aSum);
+    $('cRec').textContent = ok ? 'Balanced' : 'Mismatch'; $('cRec').style.color = ok ? 'var(--green)' : '#FF8A80';
+    $('cRecSub').textContent = logs.length+' log entries';
+    $('reconLine').innerHTML = '<span class="'+(ok?'ok':'bad')+'">'+(ok?'Balanced':'Mismatch')+'</span><span>Ledger total: KSh '+kes(-eff)+' deducted. Approved expenses: KSh '+kes(aSum)+'.</span>'+(ok?'':'<span>Some old entries may predate the log. Check the history of each expense.</span>');
+
+    const list = filtered();
+    const total = list.length, pages = Math.max(1, Math.ceil(total/PER));
+    if(page > pages) page = pages;
+    $('tCount').textContent = total+' record'+(total!==1?'s':'');
+    if(!total){ $('tBody').innerHTML = '<tr class="empty-row"><td colspan="10">No expenses found.</td></tr>'; $('tInfo').textContent = ''; $('tBtns').innerHTML = ''; }
+    else{
+      const s = printAll ? 0 : (page-1)*PER, e = printAll ? total : Math.min(s+PER, total);
+      $('tBody').innerHTML = list.slice(s,e).map(x => {
+        const rec = (x.receiptUrl && String(x.receiptUrl).startsWith('https://')) ? '<a href="'+esc(x.receiptUrl)+'" target="_blank" rel="noopener" style="color:var(--green)">View</a>' : '<span style="color:var(--text-dim)">None</span>';
+        const acts = x.status === 'Reversed' ? '<button class="hist" data-a="hist" data-id="'+x.id+'">History</button>'
+          : (x.status === 'Pending' ? '<button data-a="appr" data-id="'+x.id+'">Approve</button>' : '')+'<button data-a="edit" data-id="'+x.id+'">Edit</button><button class="rev" data-a="rev" data-id="'+x.id+'">Reverse</button><button class="hist" data-a="hist" data-id="'+x.id+'">History</button>';
+        return '<tr class="'+(x.status==='Reversed'?'reversed':'')+'"><td style="white-space:nowrap">'+esc(fDate(x.date))+'</td><td>'+esc(x.category)+'</td><td>'+esc(x.description)+'</td><td>'+esc(x.paymentRef||'')+'</td><td style="white-space:nowrap">'+esc(x.txnRef||'')+'</td><td class="td-amount">'+kes(x.amount)+'</td><td>'+esc(deptName(x.fundSource))+'</td><td>'+badge(x.status)+'</td><td>'+rec+'</td><td><div class="act">'+acts+'</div></td></tr>';
+      }).join('');
+      $('tInfo').textContent = 'Showing '+(s+1)+' to '+e+' of '+total;
+      const btns = $('tBtns'); btns.innerHTML = '';
+      if(pages > 1 && !printAll){
+        const mk = (label, dis, cls, fn) => { const b = document.createElement('button'); b.className = 'page-btn'+(cls?' '+cls:''); b.textContent = label; b.disabled = dis; b.addEventListener('click', fn); btns.appendChild(b); };
+        mk('Prev', page===1, '', () => { page--; render(); });
+        for(let i=1;i<=pages;i++){ if(pages>7 && i>2 && i<pages-1 && Math.abs(i-page)>1) continue; mk(String(i), false, i===page?'active':'', () => { page = i; render(); }); }
+        mk('Next', page===pages, '', () => { page++; render(); });
+      }
+    }
+    const recent = logs.slice().sort((a,b) => String(b.atISO).localeCompare(String(a.atISO))).slice(0,30);
+    $('lCount').textContent = logs.length+' entr'+(logs.length!==1?'ies':'y');
+    $('lBody').innerHTML = recent.length ? recent.map(l => '<tr><td style="white-space:nowrap">'+esc(new Date(l.atISO).toLocaleString('en-KE',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}))+'</td><td style="white-space:nowrap">'+esc(l.txnRef)+'</td><td>'+esc(l.action)+'</td><td>'+esc(l.category)+'</td><td class="td-amount" style="color:'+(num(l.amountEffect)<0?'#FF8A80':num(l.amountEffect)>0?'var(--green)':'var(--text-dim)')+'">'+(num(l.amountEffect)>0?'+':'')+kes(l.amountEffect)+'</td><td>'+esc(String(l.by||'').split('@')[0])+'</td><td>'+esc(l.reason||'')+'</td></tr>').join('') : '<tr class="empty-row"><td colspan="7">No transactions yet.</td></tr>';
+  }
+  window.addEventListener('beforeprint', () => { printAll = true; render(); });
+  window.addEventListener('afterprint',  () => { printAll = false; render(); });
+
+  $('tBody').addEventListener('click', e => {
+    const b = e.target.closest('button[data-a]'); if(!b) return;
+    const id = b.getAttribute('data-id'), a = b.getAttribute('data-a');
+    if(a === 'edit') openEdit(id); else if(a === 'rev') openRev(id); else if(a === 'hist') openHist(id); else if(a === 'appr') approve(id);
+  });
+
+  /* ---------- approve ---------- */
+  async function approve(id){
+    if(busy) return; const ex = expenses.find(x => x.id === id); if(!ex || ex.status !== 'Pending') return;
+    if(!confirm('Approve KSh '+kes(ex.amount)+' ('+ex.category+')? It will be deducted from the primary account now.')) return;
+    busy = true;
+    try{
+      const ref = doc(db,'expenses',id), lr = doc(collection(db,'expenselog'));
+      const le = logEntry(Object.assign({}, ex, { status:'Approved' }), 'Approved', -num(ex.amount), { reason:'' });
+      const b = writeBatch(db);
+      b.update(ref, { status:'Approved', approvedAt:serverTimestamp(), approvedBy:me, updatedAt:serverTimestamp() }); b.set(lr, le); await b.commit();
+      ex.status = 'Approved'; ex.approvedBy = me; logs.push(Object.assign({ id:lr.id }, le));
+      render(); toast('Expense approved and deducted.');
+    }catch(err){ console.error(err); toast('Could not approve. Nothing changed.', true); }
+    busy = false;
+  }
+
+  /* ---------- edit ---------- */
+  function openEdit(id){
+    const x = expenses.find(e => e.id === id); if(!x || x.status === 'Reversed') return;
+    editId = id;
+    $('mDate').value = x.date; $('mAmount').value = x.amount; $('mCat').value = x.category; $('mDept').value = x.fundSource || 'ecolife';
+    $('mRef').value = x.paymentRef || ''; $('mDesc').value = x.description || ''; $('mFile').value = ''; $('mReason').value = '';
+    $('editModal').classList.add('open');
+  }
+  $('mCancel').addEventListener('click', () => { $('editModal').classList.remove('open'); editId = null; });
+  $('mSave').addEventListener('click', async () => {
+    if(busy) return; const x = expenses.find(e => e.id === editId); if(!x) return;
+    const n = { date:$('mDate').value, amount:Math.round(num($('mAmount').value)), category:$('mCat').value, fundSource:$('mDept').value, paymentRef:$('mRef').value.trim(), description:$('mDesc').value.trim() };
+    const reason = $('mReason').value.trim(); const file = $('mFile').files[0];
+    if(!n.date || !n.category || !n.description || n.amount < 1){ toast('Fill in date, amount, category and description.', true); return; }
+    if(!reason){ toast('Enter a reason for the edit.', true); return; }
+    if(refClash(n.paymentRef, x.id)){ toast('That payment reference is already on another expense.', true); return; }
+    if(sameClash(n, x.id) && !confirm('Another expense has the same date, amount, category and description. Save anyway?')) return;
+    const changes = {}; Object.keys(n).forEach(k => { if(String(n[k]) !== String(x[k]==null?'':x[k])) changes[k] = { from:x[k]==null?'':x[k], to:n[k] }; });
+    if(!Object.keys(changes).length && !file){ toast('Nothing was changed.', true); return; }
+    busy = true; $('mSave').disabled = true;
+    try{
+      const rec = await upload(file);
+      const upd = Object.assign({}, n, { updatedAt:serverTimestamp() });
+      if(rec){ upd.receiptUrl = rec.url; upd.receiptName = rec.name; changes.receipt = { from:x.receiptName||'', to:rec.name }; }
+      const effect = x.status === 'Approved' ? num(x.amount) - n.amount : 0;
+      const after = Object.assign({}, x, n);
+      const lr = doc(collection(db,'expenselog'));
+      const le = logEntry(after, 'Edited', effect, { reason, changes });
+      const b = writeBatch(db); b.update(doc(db,'expenses',x.id), upd); b.set(lr, le); await b.commit();
+      Object.assign(x, n); if(rec){ x.receiptUrl = rec.url; x.receiptName = rec.name; }
+      logs.push(Object.assign({ id:lr.id }, le));
+      $('editModal').classList.remove('open'); editId = null; render(); toast('Expense updated and logged.');
+    }catch(err){ console.error(err); toast(err.message || 'Could not save the edit.', true); }
+    busy = false; $('mSave').disabled = false;
+  });
+
+  /* ---------- reverse ---------- */
+  function openRev(id){
+    const x = expenses.find(e => e.id === id); if(!x || x.status === 'Reversed') return;
+    revId = id; $('rvReason').value = '';
+    $('rvInfo').textContent = x.txnRef+': KSh '+kes(x.amount)+' ('+x.category+', '+fDate(x.date)+')'+(x.status==='Approved'?'. This amount will be returned to the primary account.':'. It is pending, so no balance change.');
+    $('revModal').classList.add('open');
+  }
+  $('rvCancel').addEventListener('click', () => { $('revModal').classList.remove('open'); revId = null; });
+  $('rvConfirm').addEventListener('click', async () => {
+    if(busy) return; const x = expenses.find(e => e.id === revId); if(!x) return;
+    const reason = $('rvReason').value.trim(); if(!reason){ toast('Enter a reason for the reversal.', true); return; }
+    busy = true; $('rvConfirm').disabled = true;
+    try{
+      const effect = x.status === 'Approved' ? num(x.amount) : 0;
+      const lr = doc(collection(db,'expenselog'));
+      const le = logEntry(Object.assign({}, x, { status:'Reversed' }), 'Reversed', effect, { reason });
+      const b = writeBatch(db);
+      b.update(doc(db,'expenses',x.id), { status:'Reversed', reversedAt:serverTimestamp(), reversedBy:me, reverseReason:reason, updatedAt:serverTimestamp() }); b.set(lr, le); await b.commit();
+      x.status = 'Reversed'; x.reverseReason = reason; logs.push(Object.assign({ id:lr.id }, le));
+      $('revModal').classList.remove('open'); revId = null; render(); toast('Expense reversed. Balance restored.');
+    }catch(err){ console.error(err); toast('Could not reverse. Nothing changed.', true); }
+    busy = false; $('rvConfirm').disabled = false;
+  });
+
+  /* ---------- history ---------- */
+  function openHist(id){
+    const x = expenses.find(e => e.id === id); if(!x) return;
+    $('hTitle').textContent = 'History: '+(x.txnRef||'');
+    const items = logs.filter(l => l.expenseId === id).sort((a,b) => String(a.atISO).localeCompare(String(b.atISO)));
+    $('hBody').innerHTML = items.length ? items.map(l => {
+      let ch = '';
+      if(l.changes){ ch = Object.keys(l.changes).map(k => '<div class="m">'+esc(k)+': '+esc(l.changes[k].from)+' to '+esc(l.changes[k].to)+'</div>').join(''); }
+      return '<div class="log-item"><b>'+esc(l.action)+'</b>: KSh '+kes(l.amount)+' ('+(num(l.amountEffect)>0?'+':'')+kes(l.amountEffect)+' effect)'+(l.reason?'<div>Reason: '+esc(l.reason)+'</div>':'')+ch+'<div class="m">'+esc(new Date(l.atISO).toLocaleString('en-KE'))+' by '+esc(l.by)+'</div></div>';
+    }).join('') : '<div class="f-hint">No log entries for this expense.</div>';
+    $('histModal').classList.add('open');
+  }
+  $('hClose').addEventListener('click', () => $('histModal').classList.remove('open'));
+</script>
+
+<!-- SETTINGS INTEGRATION: profile photo, dynamic branches, preferences -->
+<script type="module">
+  import { getApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
+  import { getFirestore, collection, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
+
+  const app  = getApp();
+  const auth = getAuth(app);
+  const db   = getFirestore(app);
+  const DEFAULTS = ['Nairobi','Nakuru','Eldoret','Mombasa','Kisumu','Kitale','Ecolife'];
+  const ls = {
+    get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+    set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  };
+
+  function paintProfile(p, email){
+    if(!p) return;
+    const av = document.getElementById('userAvatar');
+    if(av){
+      if(p.photoURL){
+        av.style.backgroundImage = 'url("'+String(p.photoURL).replace(/"/g,'%22')+'")';
+        av.style.backgroundSize = 'cover';
+        av.style.backgroundPosition = 'center';
+        av.style.color = 'transparent';
+      }
+      const un = document.getElementById('userName');
+      if(un && p.displayName) un.textContent = p.displayName;
+    } else if(p.photoURL && document.getElementById('techNameBadge') && !document.getElementById('techPhoto')){
+      const img = document.createElement('img');
+      img.id = 'techPhoto';
+      img.src = p.photoURL;
+      img.alt = '';
+      img.style.cssText = 'width:30px;height:30px;border-radius:50%;object-fit:cover;border:1px solid rgba(0,230,118,0.35);margin-right:4px';
+      const badge = document.getElementById('techNameBadge');
+      badge.parentNode.insertBefore(img, badge);
+    }
+  }
+
+  function applyBranches(list){
+    window.__branches = list;
+    document.querySelectorAll('select').forEach(sel => {
+      const opts = Array.from(sel.options);
+      if(!opts.some(o => DEFAULTS.includes((o.value||o.text).trim()))) return;
+      const current = sel.value;
+      opts.forEach(o => { if(DEFAULTS.includes((o.value||o.text).trim())) o.remove(); });
+      list.forEach(n => {
+        const o = document.createElement('option');
+        o.value = n; o.textContent = n;
+        sel.appendChild(o);
+      });
+      if(Array.from(sel.options).some(o => o.value === current)) sel.value = current;
+    });
+    window.dispatchEvent(new Event('branchesLoaded'));
+  }
+
+  async function extendTechStrip(list){
+    const strip = document.querySelector('.summary-strip');
+    if(!strip || !document.getElementById('countNairobi')) return;
+    const extra = list.filter(n => !DEFAULTS.includes(n));
+    if(!extra.length) return;
+    try{
+      const s = await getDocs(collection(db,'technicians'));
+      const techs = s.docs.map(d => d.data());
+      extra.forEach(n => {
+        const d = document.createElement('div');
+        d.className = 'strip-item';
+        const a = document.createElement('span'); a.className = 'strip-label'; a.textContent = n;
+        const b = document.createElement('span'); b.className = 'strip-value'; b.textContent = techs.filter(t => t.branch === n).length;
+        d.appendChild(a); d.appendChild(b);
+        strip.appendChild(d);
+      });
+    }catch(e){ console.error(e); }
+  }
+
+  async function loadBranches(){
+    try{
+      const s = await getDocs(collection(db,'branches'));
+      const rows = s.docs.map(d => d.data()).filter(b => b && b.name && b.active !== false);
+      if(!rows.length) return;
+      rows.sort((a,b) => (a.order||0)-(b.order||0) || String(a.name).localeCompare(String(b.name)));
+      const list = rows.map(b => b.name);
+      applyBranches(list);
+      extendTechStrip(list);
+    }catch(e){ console.error('Branches not loaded, using defaults', e); }
+  }
+
+  onAuthStateChanged(auth, async (user) => {
+    if(!user) return;
+    const email = (user.email||'').toLowerCase();
+    const cached = ls.get('ecolife_profile_'+email);
+    if(cached){ try{ paintProfile(JSON.parse(cached), email); }catch(e){} }
+    try{
+      const s = await getDoc(doc(db,'profiles',email));
+      if(s.exists()){
+        const p = s.data();
+        ls.set('ecolife_profile_'+email, JSON.stringify({photoURL:p.photoURL||'', displayName:p.displayName||''}));
+        paintProfile(p, email);
+        setTimeout(() => paintProfile(p, email), 1500);
+      }
+    }catch(e){ console.error('Profile not loaded', e); }
+    loadBranches();
+  });
+</script>
+
+<script>
+(function(){var f=document.querySelector('.sidebar-footer');if(f&&!f.querySelector('.ver-tag')){var d=document.createElement('div');d.className='ver-tag';d.textContent='Ecolife System v1.5.0';d.style.cssText='margin-top:10px;text-align:center;font-size:10px;letter-spacing:.08em;color:#3D5E42';f.appendChild(d);}})();
+</script>
+
+</body>
+</html>
