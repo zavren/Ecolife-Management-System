@@ -972,5 +972,63 @@ tbody td{padding:12px 16px;font-size:15px;color:var(--text);vertical-align:middl
 <script>
 (function(){var f=document.querySelector('.sidebar-footer');if(f&&!f.querySelector('.ver-tag')){var d=document.createElement('div');d.className='ver-tag';d.textContent='Ecolife System v1.5.0';d.style.cssText='margin-top:10px;text-align:center;font-size:10px;letter-spacing:.08em;color:#3D5E42';f.appendChild(d);}})();
 </script>
+<!-- POLISH: smoother loading (display only, no data logic) -->
+<style>
+@keyframes pfade{from{opacity:0}to{opacity:1}}
+@keyframes pshim{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.main-inner{animation:pfade .28s ease both}
+tbody tr:not(.empty-row){animation:pfade .3s ease both}
+.strip-value.sk-pending{display:inline-block}
+.sk-pending{color:transparent!important;-webkit-text-fill-color:transparent!important;border-radius:6px;width:fit-content;min-width:64px;background:linear-gradient(90deg,rgba(0,230,118,.05) 25%,rgba(0,230,118,.13) 50%,rgba(0,230,118,.05) 75%);background-size:200% 100%;animation:pshim 1.3s linear infinite;user-select:none}
+tr.sk-row td,.sk-row.state-row{color:transparent!important;-webkit-text-fill-color:transparent!important;height:170px;padding:22px 20px!important;background-origin:content-box;background-clip:content-box;background-image:linear-gradient(90deg,rgba(0,230,118,.05) 25%,rgba(0,230,118,.13) 50%,rgba(0,230,118,.05) 75%);background-size:200% 100%;animation:pshim 1.3s linear infinite;-webkit-mask-image:repeating-linear-gradient(to bottom,transparent 0 22px,#000 22px 36px,transparent 36px 52px);mask-image:repeating-linear-gradient(to bottom,transparent 0 22px,#000 22px 36px,transparent 36px 52px)}
+.sk-text{color:transparent!important;-webkit-text-fill-color:transparent!important;display:inline-block;min-width:90px;border-radius:5px;background:linear-gradient(90deg,rgba(0,230,118,.05) 25%,rgba(0,230,118,.13) 50%,rgba(0,230,118,.05) 75%);background-size:200% 100%;animation:pshim 1.3s linear infinite;user-select:none}
+.empty-state.sk-block{color:transparent!important;border-color:transparent!important;background-color:transparent!important;min-height:200px;padding:22px 20px!important;background-origin:content-box;background-clip:content-box;background-image:linear-gradient(90deg,rgba(0,230,118,.05) 25%,rgba(0,230,118,.13) 50%,rgba(0,230,118,.05) 75%);background-size:200% 100%;animation:pshim 1.3s linear infinite;-webkit-mask-image:repeating-linear-gradient(to bottom,transparent 0 22px,#000 22px 36px,transparent 36px 52px);mask-image:repeating-linear-gradient(to bottom,transparent 0 22px,#000 22px 36px,transparent 36px 52px)}
+.empty-state.sk-block *{visibility:hidden}
+.table-scroll.has-more{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 34px),transparent)}
+@media(min-width:900px){table.fit{min-width:0!important;width:100%}table.fit th,table.fit td{padding-left:10px!important;padding-right:10px!important}table.fit th{white-space:normal}}
+@media(max-width:768px){.main-inner.x{}.summary-grid{grid-template-columns:repeat(2,1fr)!important}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media print{*{animation:none!important}.table-scroll.has-more{-webkit-mask-image:none;mask-image:none}.sk-pending{background:none}}
+</style>
+<script>
+(function(){
+  var VALS='.stat-value,.sum-value,.tech-stat-val,.strip-value,.earn-val,.balance-display', pend=[];
+  function unmark(el){ el.classList.remove('sk-pending'); }
+  function markValues(){
+    document.querySelectorAll(VALS).forEach(function(el){
+      if(el.offsetParent===null) return;
+      el.classList.add('sk-pending'); pend.push(el);
+      var mo=new MutationObserver(function(){ unmark(el); mo.disconnect(); });
+      mo.observe(el,{childList:true,characterData:true,subtree:true});
+    });
+    setTimeout(function(){ pend.forEach(unmark); },12000);
+  }
+  function scan(){
+    document.querySelectorAll('#userName,.f-hint,.welcome-badge-value').forEach(function(el){ el.classList.toggle('sk-text', !el.children.length && /^loading/i.test((el.textContent||'').trim())); });
+    document.querySelectorAll('.empty-state').forEach(function(el){ el.classList.toggle('sk-block', /^loading/i.test((el.textContent||'').trim())); });
+    document.querySelectorAll('tr.empty-row,.state-row,tr.pen-empty').forEach(function(r){
+      var t=(r.textContent||'').trim();
+      r.classList.toggle('sk-row', /^loading/i.test(t));
+    });
+    document.querySelectorAll('table').forEach(function(t){
+      if(t.classList.contains('fit')) return;
+      var h=t.querySelectorAll('thead th').length;
+      if(h>0 && h<=9) t.classList.add('fit');
+    });
+    document.querySelectorAll('.table-scroll').forEach(function(s){
+      s.classList.toggle('has-more', s.scrollWidth > s.clientWidth + s.scrollLeft + 6);
+    });
+  }
+  var q=false;
+  function later(){ if(q) return; q=true; requestAnimationFrame(function(){ q=false; try{scan();}catch(e){} }); }
+  function init(){
+    try{ markValues(); scan(); }catch(e){}
+    new MutationObserver(later).observe(document.body,{childList:true,subtree:true,characterData:true});
+    window.addEventListener('resize',later);
+    document.addEventListener('scroll',later,true);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+})();
+</script>
 </body>
 </html>
