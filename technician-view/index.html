@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ecolife System | Settings</title>
+<title>Ecolife System | My Jobs</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -12,8 +12,7 @@
   --bg:#060D06;
   --bg-card:#0C160C;
   --bg-input:#0F1A0F;
-  --sidebar-bg:#080F08;
-  --topbar-bg:#0A120A;
+  --topbar-bg:#080F08;
   --green:#00E676;
   --green-dim:#00C853;
   --green-glow:rgba(0,230,118,0.08);
@@ -25,7 +24,6 @@
   --text:#C8E6C9;
   --text-dim:#8BAD8F;
   --error:#FF5252;
-  --sidebar-w:240px;
 }
 
 html,body{height:100%;font-family:'Inter',sans-serif;color:var(--text);background:var(--bg)}
@@ -33,6 +31,149 @@ html,body{height:100%;font-family:'Inter',sans-serif;color:var(--text);backgroun
 body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 10% 10%,rgba(0,230,118,0.05) 0%,transparent 50%),radial-gradient(ellipse at 90% 90%,rgba(0,200,83,0.06) 0%,transparent 50%);pointer-events:none;z-index:0}
 body::after{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,230,118,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(0,230,118,0.02) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
 
+/* TOPBAR */
+.topbar{position:fixed;top:0;left:0;right:0;height:60px;background:var(--topbar-bg);border-bottom:1px solid var(--green-border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100}
+.topbar-brand{display:flex;align-items:center;gap:10px}
+.topbar-brand img{width:36px;height:36px;border-radius:50%;object-fit:cover;border:1.5px solid var(--green-border-strong);box-shadow:0 0 10px rgba(0,230,118,0.15)}
+.topbar-brand-text{font-family:'Montserrat',sans-serif;font-weight:800;font-size:14px;color:var(--green);letter-spacing:0.06em;line-height:1.2}
+.topbar-brand-text span{display:block;font-size:10px;font-weight:500;color:var(--gray);letter-spacing:0.1em;text-transform:uppercase}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.tech-name-badge{font-size:12px;color:var(--text-dim);font-weight:500}
+.btn-signout{padding:7px 14px;background:rgba(255,82,82,0.06);border:1px solid rgba(255,82,82,0.15);border-radius:6px;color:rgba(255,130,130,0.7);font-family:'Inter',sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:all 0.2s}
+.btn-signout:hover{background:rgba(255,82,82,0.12);border-color:rgba(255,82,82,0.3);color:#FF8A80}
+
+/* MAIN */
+.main{padding-top:60px;min-height:100vh;position:relative;z-index:1}
+.main-inner{padding:20px;max-width:900px;margin:0 auto}
+
+/* WELCOME BAND */
+.welcome-band{background:linear-gradient(135deg,rgba(0,230,118,0.06) 0%,rgba(0,200,83,0.03) 100%);border:1px solid var(--green-border);border-radius:12px;padding:22px 24px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;position:relative;overflow:hidden}
+.welcome-band::before{content:'';position:absolute;top:-40px;right:-40px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(0,230,118,0.08) 0%,transparent 70%);pointer-events:none}
+.welcome-text h2{font-family:'Montserrat',sans-serif;font-weight:800;font-size:19px;color:var(--white);margin-bottom:4px;letter-spacing:0.02em}
+.welcome-text p{font-size:14px;color:var(--text-dim)}
+.welcome-badge{background:rgba(0,230,118,0.08);border:1px solid var(--green-border-strong);border-radius:8px;padding:10px 16px;text-align:center}
+.welcome-badge-label{font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-dim);margin-bottom:3px}
+.welcome-badge-value{font-family:'Montserrat',sans-serif;font-weight:800;font-size:17px;color:var(--green)}
+
+/* STAT CARDS 2x2 */
+.cards-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.stat-card{background:var(--bg-card);border:1px solid var(--green-border);border-radius:10px;padding:18px 16px;position:relative;overflow:hidden;transition:all 0.2s}
+.stat-card:hover{border-color:var(--green-border-strong);box-shadow:0 0 20px rgba(0,230,118,0.08);transform:translateY(-1px)}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--green-dim),transparent);opacity:0.5}
+.stat-icon{width:32px;height:32px;border-radius:8px;background:rgba(0,230,118,0.08);border:1px solid rgba(0,230,118,0.15);display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.stat-icon svg{width:15px;height:15px;fill:none;stroke:var(--green);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.stat-label{font-size:10px;color:var(--text-dim);font-weight:700;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.1em}
+.stat-value{font-family:'Montserrat',sans-serif;font-weight:800;font-size:28px;color:var(--white);line-height:1}
+.stat-sub{font-size:11px;color:var(--gray);margin-top:6px}
+
+/* FILTERS */
+.filter-row{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.filter-label{font-size:11px;color:var(--text-dim);font-weight:600;text-transform:uppercase;letter-spacing:0.08em}
+.filter-select,.filter-date{padding:8px 12px;border:1px solid var(--green-border);border-radius:7px;font-family:'Inter',sans-serif;font-size:12.5px;color:var(--text);background:var(--bg-card);outline:none;cursor:pointer;transition:border-color 0.2s;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%236B8F71' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;padding-right:28px}
+.filter-date{background-image:none;padding-right:12px}
+.filter-select:focus,.filter-date:focus{border-color:var(--green-dim)}
+
+/* JOB CARDS */
+.jobs-wrap{display:flex;flex-direction:column;gap:10px}
+
+.job-card{background:var(--bg-card);border:1px solid var(--green-border);border-radius:10px;overflow:hidden;transition:all 0.2s;cursor:pointer}
+.job-card:hover{border-color:var(--green-border-strong);box-shadow:0 0 16px rgba(0,230,118,0.06)}
+.job-card-top{padding:16px 18px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.job-client-name{font-family:'Montserrat',sans-serif;font-weight:700;font-size:14px;color:var(--white);margin-bottom:6px}
+.job-meta{font-size:12px;color:var(--text-dim);display:flex;flex-wrap:wrap;gap:6px 14px}
+.job-meta-item{display:flex;align-items:center;gap:4px}
+.job-meta-item svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;color:var(--gray)}
+.job-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0}
+.job-amount{font-family:'Montserrat',sans-serif;font-weight:800;font-size:14px;color:var(--white)}
+
+.status-badge{display:inline-block;padding:3px 10px;border-radius:100px;font-size:10px;font-weight:700;letter-spacing:0.06em;white-space:nowrap}
+.status-badge.pending{background:rgba(251,183,36,0.1);color:#FBB724;border:1px solid rgba(251,183,36,0.2)}
+.status-badge.assigned{background:rgba(59,130,246,0.1);color:#60A5FA;border:1px solid rgba(59,130,246,0.2)}
+.status-badge.completed{background:rgba(0,230,118,0.1);color:var(--green);border:1px solid rgba(0,230,118,0.2)}
+.status-badge.paid{background:rgba(0,200,83,0.15);color:#69F0AE;border:1px solid rgba(0,200,83,0.25)}
+.status-badge.awaiting-verification{background:rgba(96,165,250,0.1);color:#60A5FA;border:1px solid rgba(96,165,250,0.2)}
+.status-badge.resolved{background:rgba(0,230,118,0.1);color:var(--green);border:1px solid rgba(0,230,118,0.2)}
+.status-badge.lost{background:rgba(255,82,82,0.1);color:#FF8A80;border:1px solid rgba(255,82,82,0.25)}
+.status-badge.pending-deduction{background:rgba(251,146,60,0.12);color:#FB923C;border:1px solid rgba(251,146,60,0.28)}
+.status-badge.deducted{background:rgba(192,132,252,0.12);color:#C084FC;border:1px solid rgba(192,132,252,0.28)}
+.status-badge.waived{background:rgba(148,163,184,0.12);color:#94A3B8;border:1px solid rgba(148,163,184,0.25)}
+
+.pen-section{margin-top:28px}
+.pen-header h3{font-family:'Montserrat',sans-serif;font-weight:800;font-size:16px;color:var(--white);margin-bottom:4px;letter-spacing:0.02em}
+.pen-header p{font-size:12.5px;color:var(--text-dim);line-height:1.5;margin-bottom:14px}
+.pen-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.pen-sum{background:var(--bg-card);border:1px solid var(--green-border);border-radius:10px;padding:12px 14px}
+.pen-sum-label{font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-dim);margin-bottom:5px}
+.pen-sum-value{font-family:'Montserrat',sans-serif;font-weight:800;font-size:16px;color:var(--white)}
+.pen-sum-sub{font-size:10.5px;color:var(--gray);margin-top:3px}
+.pen-table-wrap{background:var(--bg-card);border:1px solid var(--green-border);border-radius:10px;overflow:hidden}
+.pen-scroll{overflow-x:auto}
+.pen-table{width:100%;border-collapse:collapse;min-width:780px}
+.pen-table th{background:rgba(0,230,118,0.04);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-dim);padding:11px 14px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--green-border)}
+.pen-table td{padding:12px 14px;font-size:13.5px;color:var(--text);border-bottom:1px solid rgba(0,230,118,0.06);white-space:nowrap}
+.pen-table tr:last-child td{border-bottom:none}
+.pen-table .pen-amt{font-family:'Montserrat',sans-serif;font-weight:700;color:var(--white)}
+.pen-table .pen-due{font-family:'Montserrat',sans-serif;font-weight:700;color:#FF8A80}
+.pen-empty td{text-align:center;color:var(--gray);padding:32px 14px;font-size:14px;white-space:normal}
+.locked-note{font-size:12px;color:var(--text-dim);line-height:1.5}
+@media(max-width:600px){.pen-summary{grid-template-columns:1fr}}
+
+.penalty-tag{display:inline-block;padding:3px 10px;border-radius:100px;font-size:11px;font-weight:700;background:rgba(255,82,82,0.1);color:var(--error);border:1px solid rgba(255,82,82,0.22)}
+.btn-mark-complete{padding:8px 16px;background:linear-gradient(135deg,#60A5FA,#3B82F6);color:#04101F;font-family:'Montserrat',sans-serif;font-weight:700;font-size:12px;border:none;border-radius:7px;cursor:pointer;transition:all 0.2s;white-space:nowrap;text-transform:uppercase;letter-spacing:0.04em}
+.btn-mark-complete:hover{background:linear-gradient(135deg,#7DB6FF,#60A5FA)}
+.followup-note{font-size:12px;color:var(--text-dim);line-height:1.5}
+
+.job-card-body{padding:0 18px 16px;border-top:1px solid var(--green-border);display:none;padding-top:14px}
+.job-card.expanded .job-card-body{display:block}
+
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.detail-item .detail-label{font-size:10px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-dim);margin-bottom:3px}
+.detail-item .detail-value{font-size:14px;color:var(--white);font-weight:500}
+.detail-full{grid-column:span 2}
+
+.balance-pill{display:inline-block;padding:3px 10px;border-radius:100px;font-size:12px;font-weight:700;background:rgba(255,82,82,0.1);color:#FF8A80;border:1px solid rgba(255,82,82,0.2)}
+.balance-pill.clear{background:rgba(0,230,118,0.1);color:var(--green);border:1px solid rgba(0,230,118,0.2)}
+
+.status-row{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--green-border);flex-wrap:wrap}
+.status-row label{font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.08em;white-space:nowrap}
+.status-row select{flex:1;min-width:130px;padding:8px 12px;border:1px solid var(--green-border);border-radius:7px;font-family:'Inter',sans-serif;font-size:15px;color:var(--text);background:var(--bg-input);outline:none;-webkit-appearance:none;appearance:none}
+.status-row select:focus{border-color:var(--green-dim)}
+.btn-update{padding:8px 16px;background:linear-gradient(135deg,#00C853,#00A846);color:#050D05;font-family:'Montserrat',sans-serif;font-weight:700;font-size:12px;border:none;border-radius:7px;cursor:pointer;transition:all 0.2s;white-space:nowrap;text-transform:uppercase;letter-spacing:0.04em}
+.btn-update:hover{background:linear-gradient(135deg,#00E676,#00C853)}
+
+.empty-state{background:var(--bg-card);border:1px solid var(--green-border);border-radius:10px;padding:48px 24px;text-align:center}
+.empty-state p{font-size:14px;color:var(--gray)}
+
+.toast{display:none;position:fixed;top:76px;right:20px;z-index:999;padding:14px 20px;border-radius:10px;font-size:15px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,0.4);max-width:320px}
+.toast.success{background:rgba(0,230,118,0.1);color:var(--green);border:1px solid rgba(0,230,118,0.25);display:block}
+.toast.error{background:rgba(255,82,82,0.1);color:#FF8A80;border:1px solid rgba(255,82,82,0.25);display:block}
+
+@media(max-width:600px){
+  .main-inner{padding:16px}
+  .welcome-band{padding:16px}
+  .detail-grid{grid-template-columns:1fr}
+  .detail-full{grid-column:span 1}
+  .topbar-brand-text span{display:none}
+  .tech-name-badge{display:none}
+  .cards-grid{grid-template-columns:1fr 1fr}
+}
+.earn-wrap{background:var(--bg-card);border:1px solid var(--green-border);border-radius:12px;padding:18px 20px;margin-bottom:22px}
+.earn-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.earn-title{font-family:'Montserrat',sans-serif;font-weight:800;font-size:15px;color:var(--white);letter-spacing:0.04em}
+.earn-sub{font-size:12px;color:var(--text-dim);margin-top:3px}
+.earn-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.earn-month{padding:8px 10px;border:1px solid var(--green-border);border-radius:7px;background:var(--bg-input);color:var(--text);font-family:'Inter',sans-serif;font-size:13px;outline:none}
+.earn-btn{padding:9px 14px;background:linear-gradient(135deg,#00C853,#00A846);color:#050D05;font-family:'Montserrat',sans-serif;font-weight:800;font-size:12px;border:none;border-radius:7px;cursor:pointer}
+.earn-btn.alt{background:rgba(0,230,118,0.08);color:var(--green);border:1px solid var(--green-border-strong)}
+.earn-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.earn-card{background:rgba(0,230,118,0.03);border:1px solid var(--green-border);border-radius:9px;padding:12px 14px}
+.earn-card.net{border-color:var(--green-border-strong);background:rgba(0,230,118,0.07)}
+.earn-label{font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-dim);margin-bottom:5px}
+.earn-val{font-family:'Montserrat',sans-serif;font-weight:800;font-size:18px;color:var(--white)}
+.earn-card.net .earn-val{color:var(--green)}
+.earn-val.neg{color:#FF8A80}
+.earn-note{font-size:11px;color:var(--text-dim);margin-top:3px}
+@media(max-width:600px){.earn-grid{grid-template-columns:repeat(2,1fr)}.earn-wrap{padding:14px}}
 .sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--sidebar-w);background:var(--sidebar-bg);border-right:1px solid var(--green-border);display:flex;flex-direction:column;z-index:100;transition:transform 0.3s}
 .sidebar-brand{padding:22px 20px 18px;border-bottom:1px solid var(--green-border);display:flex;align-items:center;gap:12px}
 .sidebar-brand img{width:38px;height:38px;border-radius:50%;object-fit:cover;border:1.5px solid var(--green-border-strong);flex-shrink:0;box-shadow:0 0 12px rgba(0,230,118,0.15)}
@@ -50,108 +191,15 @@ body::after{content:'';position:fixed;inset:0;background-image:linear-gradient(r
 .user-info{flex:1;min-width:0}
 .user-name{font-size:14px;font-weight:600;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .user-role{font-size:10px;color:var(--gray);letter-spacing:0.08em;text-transform:uppercase}
-.btn-signout{width:100%;padding:8px;background:rgba(255,82,82,0.06);border:1px solid rgba(255,82,82,0.15);border-radius:7px;color:rgba(255,130,130,0.7);font-family:'Inter',sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:8px}
-.btn-signout:hover{background:rgba(255,82,82,0.12);border-color:rgba(255,82,82,0.3);color:#FF8A80}
-
-.topbar{position:fixed;top:0;left:var(--sidebar-w);right:0;height:60px;background:var(--topbar-bg);border-bottom:1px solid var(--green-border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;z-index:90;gap:12px}
-.topbar-left{display:flex;align-items:center;gap:14px}
 .menu-toggle{display:none;background:none;border:none;cursor:pointer;padding:6px;border-radius:6px;color:var(--gray)}
 .menu-toggle svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
-.page-title{font-family:'Montserrat',sans-serif;font-weight:800;font-size:16px;color:var(--white);letter-spacing:0.04em}
-.btn-print{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;background:rgba(0,230,118,0.08);color:var(--green);font-family:'Montserrat',sans-serif;font-weight:700;font-size:12px;border-radius:7px;border:1px solid var(--green-border-strong);cursor:pointer;transition:all 0.2s;letter-spacing:0.04em;text-transform:uppercase}
-.btn-print:hover{background:rgba(0,230,118,0.15)}
-.btn-print svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-
-.main{margin-left:var(--sidebar-w);padding-top:60px;min-height:100vh;position:relative;z-index:1}
-.main-inner{padding:24px}
-
-/* FILTER CARD */
-.filter-card{background:var(--bg-card);border:1px solid var(--green-border);border-radius:10px;padding:18px 20px;margin-bottom:24px}
-.filter-card-title{font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:14px}
-.filter-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
-.filter-group{display:flex;flex-direction:column;gap:5px;min-width:130px}
-.filter-group label{font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.08em}
-.filter-select,.filter-date{padding:9px 12px;border:1px solid var(--green-border);border-radius:7px;font-family:'Inter',sans-serif;font-size:12.5px;color:var(--text);background:var(--bg-input);outline:none;cursor:pointer;transition:border-color 0.2s;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%236B8F71' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;padding-right:28px}
-.filter-date{background-image:none;padding-right:12px}
-.filter-select:focus,.filter-date:focus{border-color:var(--green-dim)}
-.btn-apply{padding:9px 20px;background:linear-gradient(135deg,#00C853,#00A846);color:#050D05;font-family:'Montserrat',sans-serif;font-weight:800;font-size:12px;border:none;border-radius:7px;cursor:pointer;transition:all 0.2s;white-space:nowrap;align-self:flex-end;text-transform:uppercase;letter-spacing:0.04em}
-.btn-apply:hover{background:linear-gradient(135deg,#00E676,#00C853);box-shadow:0 4px 14px rgba(0,200,83,0.3)}
-
-/* SUMMARY */
-.summary-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:24px}
-.sum-card{background:var(--bg-card);border:1px solid var(--green-border);border-radius:10px;padding:16px;position:relative;overflow:hidden;transition:all 0.2s}
-.sum-card:hover{border-color:var(--green-border-strong);box-shadow:0 0 16px rgba(0,230,118,0.07)}
-.sum-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--green-dim),transparent);opacity:0.5}
-.sum-label{font-size:10px;color:var(--text-dim);font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px}
-.sum-value{font-family:'Montserrat',sans-serif;font-weight:800;font-size:24px;color:var(--white);line-height:1}
-.sum-sub{font-size:11px;color:var(--gray);margin-top:4px}
-
-/* REPORT SECTIONS */
-.report-section{background:var(--bg-card);border:1px solid var(--green-border);border-radius:12px;overflow:hidden;margin-bottom:20px}
-.report-section-header{padding:14px 20px;border-bottom:1px solid var(--green-border);display:flex;align-items:center;justify-content:space-between}
-.report-section-title{font-family:'Montserrat',sans-serif;font-weight:700;font-size:14px;color:var(--white);letter-spacing:0.04em}
-.report-count{font-size:11px;color:var(--text-dim);font-weight:500}
-.table-scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:500px}
-thead th{background:rgba(0,230,118,0.04);font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-dim);padding:11px 16px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--green-border)}
-tbody tr{border-bottom:1px solid rgba(0,230,118,0.06);transition:background 0.15s}
-tbody tr:last-child{border-bottom:none}
-tbody tr:hover{background:var(--green-glow)}
-tbody td{padding:12px 16px;font-size:15px;color:var(--text);vertical-align:middle}
-.td-name{font-weight:600;color:var(--white)}
-.td-amount{font-family:'Montserrat',sans-serif;font-weight:700;color:var(--white)}
-.td-balance{font-family:'Montserrat',sans-serif;font-weight:700;color:#FF8A80}
-.td-balance.clear{color:var(--green)}
-.td-rank{font-family:'Montserrat',sans-serif;font-weight:800;font-size:14px;color:var(--green);width:32px}
-
-.progress-wrap{display:flex;align-items:center;gap:8px}
-.progress-bar-bg{flex:1;height:5px;background:rgba(0,230,118,0.1);border-radius:3px;overflow:hidden;min-width:50px}
-.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--green-dim),var(--green));border-radius:3px;transition:width 0.4s}
-.progress-pct{font-size:11px;color:var(--text-dim);font-weight:600;white-space:nowrap}
-
-.status-badge{display:inline-block;padding:3px 10px;border-radius:100px;font-size:10px;font-weight:700;white-space:nowrap}
-.status-badge.pending{background:rgba(251,183,36,0.1);color:#FBB724;border:1px solid rgba(251,183,36,0.2)}
-.status-badge.assigned{background:rgba(59,130,246,0.1);color:#60A5FA;border:1px solid rgba(59,130,246,0.2)}
-.status-badge.completed{background:rgba(0,230,118,0.1);color:var(--green);border:1px solid rgba(0,230,118,0.2)}
-.status-badge.paid{background:rgba(0,200,83,0.15);color:#69F0AE;border:1px solid rgba(0,200,83,0.25)}
-.status-badge.completed-awaiting-verification{background:rgba(96,165,250,0.12);color:#60A5FA;border:1px solid rgba(96,165,250,0.25)}
-.status-badge.resolved{background:rgba(0,230,118,0.15);color:var(--green);border:1px solid rgba(0,230,118,0.3)}
-.status-badge.lost{background:rgba(255,82,82,0.1);color:#FF8A80;border:1px solid rgba(255,82,82,0.25)}
-.status-badge.pending-deduction{background:rgba(251,146,60,0.12);color:#FB923C;border:1px solid rgba(251,146,60,0.28)}
-.status-badge.deducted{background:rgba(192,132,252,0.12);color:#C084FC;border:1px solid rgba(192,132,252,0.28)}
-.status-badge.waived{background:rgba(148,163,184,0.12);color:#94A3B8;border:1px solid rgba(148,163,184,0.25)}
-.pagination{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-top:1px solid var(--green-border);gap:10px;flex-wrap:wrap}
-.pagination-info{font-size:12px;color:var(--text-dim)}
-.pagination-btns{display:flex;gap:6px;flex-wrap:wrap}
-.page-btn{padding:6px 12px;border:1px solid var(--green-border);border-radius:6px;font-size:12px;font-weight:600;color:var(--text-dim);background:transparent;cursor:pointer;transition:all 0.2s}
-.page-btn:hover:not(:disabled){border-color:var(--green-border-strong);color:var(--green)}
-.page-btn:disabled{opacity:0.35;cursor:not-allowed}
-.page-btn.active{background:var(--green-dim);color:#050D05;border-color:var(--green-dim)}
-.pen-actions{display:flex;gap:6px;flex-wrap:nowrap}
-.pen-btn{padding:5px 10px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;background:rgba(0,230,118,0.08);color:var(--green);border:1px solid var(--green-border-strong);transition:all 0.2s}
-.pen-btn:hover{background:rgba(0,230,118,0.16)}
-.pen-btn.waive{background:rgba(148,163,184,0.1);color:#94A3B8;border-color:rgba(148,163,184,0.3)}
-.pen-btn.waive:hover{background:rgba(148,163,184,0.2)}
-.pen-btn.pend{background:rgba(251,146,60,0.1);color:#FB923C;border-color:rgba(251,146,60,0.3)}
-.pen-btn.pend:hover{background:rgba(251,146,60,0.2)}
-
-.empty-row td{text-align:center;color:var(--gray);padding:32px;font-size:14px}
-
 .sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:99}
-
-@media print{
-  .sidebar,.topbar,.filter-card,.sidebar-overlay,.btn-print,.menu-toggle{display:none!important}
-  .main{margin-left:0;padding-top:0;background:#fff}
-  .main-inner{padding:0}
-  body{background:#fff;color:#111}
-  .report-section{break-inside:avoid;border:1px solid #ccc;margin-bottom:16px;background:#fff}
-  .summary-grid{grid-template-columns:repeat(4,1fr)}
-  thead th{background:#f3f4f6;color:#374151}
-  tbody td{color:#111}
-  .td-name,.td-amount{color:#111}
-  .sum-value{color:#111}
-}
-
+:root{--sidebar-bg:#080F08;--sidebar-w:240px}
+.sidebar .btn-signout{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:8px;border-radius:7px}
+.topbar{left:var(--sidebar-w)}
+.topbar-left{display:flex;align-items:center;gap:14px}
+.page-title{font-family:'Montserrat',sans-serif;font-weight:800;font-size:16px;color:var(--white);letter-spacing:0.04em}
+.main{margin-left:var(--sidebar-w)}
 @media(max-width:768px){
   .sidebar{transform:translateX(-100%)}
   .sidebar.open{transform:translateX(0)}
@@ -159,57 +207,7 @@ tbody td{padding:12px 16px;font-size:15px;color:var(--text);vertical-align:middl
   .topbar{left:0}
   .main{margin-left:0}
   .menu-toggle{display:flex}
-  .main-inner{padding:16px}
-  .filter-row{gap:8px}
-  .filter-group{min-width:110px}
 }
-@media print{.pagination,.pen-col-action{display:none!important}}
-body.tech-mode .admin-nav,body.tech-mode .nav-section-label{display:none!important}
-body:not(.tech-mode) .tech-nav{display:none!important}
-body.tech-mode .admin-only{display:none!important}
-body:not(.tech-mode) .tech-only{display:none!important}
-.set-wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
-.set-card{background:var(--bg-card);border:1px solid var(--green-border);border-radius:12px;overflow:hidden}
-.set-head{padding:14px 20px;border-bottom:1px solid var(--green-border)}
-.set-title{font-family:'Montserrat',sans-serif;font-weight:700;font-size:14px;color:var(--white);letter-spacing:0.04em}
-.set-desc{font-size:12px;color:var(--text-dim);margin-top:4px;line-height:1.5}
-.set-body{padding:18px 20px;display:flex;flex-direction:column;gap:14px}
-.f-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.f-group{display:flex;flex-direction:column;gap:5px;min-width:0}
-.f-group label{font-size:10px;font-weight:700;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.08em}
-.f-input{padding:10px 12px;border:1px solid var(--green-border);border-radius:7px;font-family:'Inter',sans-serif;font-size:14px;color:var(--text);background:var(--bg-input);outline:none;width:100%}
-.f-input:focus{border-color:var(--green-dim)}
-.f-input[readonly]{opacity:0.7}
-.f-hint{font-size:11.5px;color:var(--text-dim);line-height:1.5}
-.s-btn{padding:10px 18px;background:linear-gradient(135deg,#00C853,#00A846);color:#050D05;font-family:'Montserrat',sans-serif;font-weight:800;font-size:12px;border:none;border-radius:7px;cursor:pointer;align-self:flex-start}
-.s-btn:disabled{opacity:0.5;cursor:default}
-.s-btn.alt{background:rgba(0,230,118,0.08);color:var(--green);border:1px solid var(--green-border-strong)}
-.s-btn.sm{padding:6px 12px;font-size:11px}
-.s-btn.warn{background:rgba(255,82,82,0.08);color:#FF8A80;border:1px solid rgba(255,82,82,0.3)}
-.s-actions{display:flex;gap:8px;flex-wrap:wrap}
-.prof-row{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-.avatar-lg{width:84px;height:84px;border-radius:50%;background:rgba(0,230,118,0.1) center/cover no-repeat;border:2px solid var(--green-border-strong);display:flex;align-items:center;justify-content:center;font-family:'Montserrat',sans-serif;font-weight:800;font-size:30px;color:var(--green);flex-shrink:0}
-.b-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid rgba(0,230,118,0.08);flex-wrap:wrap}
-.b-row:last-child{border-bottom:none}
-.b-name{font-weight:600;color:var(--white);font-size:14px}
-.b-badge{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:100px;font-size:10px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;background:rgba(0,230,118,0.1);color:var(--green);border:1px solid var(--green-border)}
-.b-badge.off{background:rgba(148,163,184,0.1);color:#94A3B8;border-color:rgba(148,163,184,0.25)}
-.b-add{display:flex;gap:8px;margin-top:6px}
-.b-add .f-input{flex:1}
-.sw-row{display:flex;justify-content:space-between;align-items:center;gap:14px}
-.sw{position:relative;width:46px;height:26px;flex-shrink:0}
-.sw input{opacity:0;width:0;height:0}
-.sw span{position:absolute;inset:0;background:#26402A;border-radius:26px;cursor:pointer;transition:0.2s}
-.sw span::before{content:'';position:absolute;width:20px;height:20px;left:3px;top:3px;background:#C8E6C9;border-radius:50%;transition:0.2s}
-.sw input:checked+span{background:var(--green-dim)}
-.sw input:checked+span::before{transform:translateX(20px)}
-.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid rgba(0,230,118,0.08);font-size:14px}
-.kv:last-child{border-bottom:none}
-.kv b{color:var(--white)}
-#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#0C160C;border:1px solid var(--green-border-strong);color:var(--white);padding:11px 18px;border-radius:9px;font-size:13px;z-index:999;opacity:0;pointer-events:none;transition:opacity 0.25s;max-width:90vw;text-align:center}
-#toast.show{opacity:1}
-#toast.err{border-color:rgba(255,82,82,0.5);color:#FF8A80}
-@media(max-width:600px){.f-row{grid-template-columns:1fr}}
 </style>
 <!-- COMPANIES: Ecolife Pest Control, Pestguard Fumigators, Pest Hunters Fumigation Services. Records with no company belong to Ecolife. -->
 <style>
@@ -300,72 +298,35 @@ window.__CO=(function(){
 </head>
 <body>
 
-<div class="sidebar-overlay" id="overlay"></div>
+<div class="toast" id="toast"></div>
 
-<!-- SIDEBAR -->
+<div class="sidebar-overlay" id="overlay"></div>
 <aside class="sidebar" id="sidebar">
   <div class="sidebar-brand">
     <img src="https://res.cloudinary.com/hztm3zo8/image/upload/v1782422764/FB_IMG_1781877214514_qq7dt6.jpg" alt="Ecolife">
     <div class="brand-text">ECOLIFE <span>Operations System</span></div>
   </div>
   <nav class="sidebar-nav">
-    <div class="nav-section-label">Main</div>
-    <a class="nav-item tech-nav" href="../technician-view/">
+    <div class="nav-section-label">Menu</div>
+    <a class="nav-item active" href="../technician-view/">
       <svg class="nav-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
       My Jobs
-    </a>
-    <a class="nav-item admin-nav" href="../dashboard/">
-      <svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-      Dashboard
-    </a>
-    <a class="nav-item admin-nav" href="../bookings/">
-      <svg class="nav-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-      Bookings
-    </a>
-    <a class="nav-item admin-nav" href="../new-booking/">
-      <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-      New Booking
-    </a>
-    <div class="nav-section-label">Management</div>
-    <a class="nav-item admin-nav" href="../technicians/">
-      <svg class="nav-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-      Technicians
-    </a>
-    <a class="nav-item admin-nav" href="../earnings/">
-      <svg class="nav-icon" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-      Earnings
     </a>
     <a class="nav-item" href="../product-sales/">
       <svg class="nav-icon" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
       Product Sales
     </a>
-    <a class="nav-item admin-nav" href="../finance/">
-      <svg class="nav-icon" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/></svg>
-      Finance
-    </a>
-    <a class="nav-item admin-nav" href="../expenses/">
-      <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/><polyline points="12 8 12 16 12 8"/><path d="M9 14l3 3 3-3"/></svg>
-      Expenses
-    </a>
-    <a class="nav-item admin-nav" href="../reports/">
-      <svg class="nav-icon" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-      Reports
-    </a>
-    <a class="nav-item active" href="../settings/">
+    <a class="nav-item" href="../settings/">
       <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       Settings
-    </a>
-    <a class="nav-item admin-nav" href="../changelog/">
-      <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-      Changelog
     </a>
   </nav>
   <div class="sidebar-footer">
     <div class="user-row">
-      <div class="user-avatar" id="userAvatar">E</div>
+      <div class="user-avatar" id="userAvatar">T</div>
       <div class="user-info">
         <div class="user-name" id="userName">Loading...</div>
-        <div class="user-role">Admin</div>
+        <div class="user-role">Technician</div>
       </div>
     </div>
     <button class="btn-signout" id="signOutBtn">
@@ -381,106 +342,152 @@ window.__CO=(function(){
     <button class="menu-toggle" id="menuToggle">
       <svg viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
     </button>
-    <span class="page-title">Settings</span>
+    <span class="page-title">My Jobs</span>
+  </div>
+  <div class="topbar-right">
+    <span class="tech-name-badge" id="techNameBadge"></span>
   </div>
 </div>
 
+<!-- MAIN -->
 <main class="main">
   <div class="main-inner">
-  <div class="set-wrap">
 
-    <div class="set-card">
-      <div class="set-head"><div class="set-title">My Profile</div><div class="set-desc">Your photo appears next to your name across the system.</div></div>
-      <div class="set-body">
-        <div class="prof-row">
-          <div class="avatar-lg" id="profPhoto">E</div>
-          <div class="s-actions" style="flex-direction:column">
-            <input type="file" id="photoFile" accept="image/*" style="display:none">
-            <button class="s-btn alt" id="photoBtn" type="button">Choose Photo</button>
-            <span class="f-hint" id="photoMsg">JPG or PNG. It is resized automatically.</span>
-          </div>
-        </div>
-        <div class="f-row">
-          <div class="f-group"><label>Display Name</label><input class="f-input" id="dispName" maxlength="40" placeholder="Your name"><span class="f-hint tech-only">Shown on your profile only. Your name on jobs and payslips is set by the admin.</span></div>
-          <div class="f-group"><label>Email</label><input class="f-input" id="profEmail" readonly></div>
-        </div>
-        <button class="s-btn" id="saveProfile" type="button">Save Profile</button>
+    <div class="welcome-band">
+      <div class="welcome-text">
+        <h2 id="welcomeHeading">Welcome back</h2>
+        <p id="welcomeSub">Here are your assigned jobs.</p>
+      </div>
+      <div class="welcome-badge">
+        <div class="welcome-badge-label">Branch</div>
+        <div class="welcome-badge-value" id="techBranchDisplay">Loading...</div>
       </div>
     </div>
 
-    <div class="set-card tech-only">
-      <div class="set-head"><div class="set-title">My Details</div><div class="set-desc">Set by the admin. Contact the office if something is wrong.</div></div>
-      <div class="set-body" id="techDetails"></div>
-    </div>
-
-    <div class="set-card">
-      <div class="set-head"><div class="set-title">Notifications and Security</div></div>
-      <div class="set-body">
-        <div class="sw-row">
-          <div><div class="b-name">Browser notifications</div><div class="f-hint">Alert me about new bookings on this device.</div></div>
-          <label class="sw"><input type="checkbox" id="notifyToggle"><span></span></label>
+    <div class="earn-wrap" id="earnSection">
+      <div class="earn-head">
+        <div>
+          <div class="earn-title">My Earnings</div>
+          <div class="earn-sub" id="earnSub">Retainer plus commission, less penalties</div>
         </div>
-        <div class="s-actions"><button class="s-btn alt" id="resetPw" type="button">Send Password Reset Email</button></div>
-        <div class="f-hint">A reset link is emailed to your sign in address.</div>
+        <div class="earn-tools">
+          <input type="month" id="earnMonth" class="earn-month">
+          <button class="earn-btn" id="earnPayslipBtn" type="button">Download Payslip</button>
+          <button class="earn-btn alt" id="earnCsvBtn" type="button">CSV</button>
+        </div>
+      </div>
+      <div class="earn-grid">
+        <div class="earn-card"><div class="earn-label">Sales</div><div class="earn-val" id="earnSales">0</div><div class="earn-note" id="earnJobs">0 jobs</div></div>
+        <div class="earn-card"><div class="earn-label" id="earnCommLabel">Commission</div><div class="earn-val" id="earnComm">0</div><div class="earn-note">On total sales</div></div>
+        <div class="earn-card"><div class="earn-label">Retainer</div><div class="earn-val" id="earnRet">0</div><div class="earn-note">Baseline</div></div>
+        <div class="earn-card"><div class="earn-label">Gross Pay</div><div class="earn-val" id="earnGross">0</div><div class="earn-note">Retainer + commission</div></div>
+        <div class="earn-card"><div class="earn-label">Deductions</div><div class="earn-val neg" id="earnDed">0</div><div class="earn-note" id="earnDedNote">No penalties</div></div>
+        <div class="earn-card net"><div class="earn-label">Net Pay</div><div class="earn-val" id="earnNet">0</div><div class="earn-note">Estimate for the month</div></div>
       </div>
     </div>
 
-    <div class="set-card admin-only">
-      <div class="set-head"><div class="set-title">Branches</div><div class="set-desc">Add, rename or hide branches. These lists update everywhere. Renaming also updates existing bookings, technicians and penalties for that branch. Branches are never deleted, only hidden.</div></div>
-      <div class="set-body">
-        <div id="branchList"><div class="f-hint">Loading...</div></div>
-        <div class="b-add"><input class="f-input" id="newBranch" maxlength="40" placeholder="New branch name"><button class="s-btn" id="addBranch" type="button">Add</button></div>
+    <div class="cards-grid">
+      <div class="stat-card">
+        <div class="stat-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+        <div class="stat-label">My Jobs</div>
+        <div class="stat-value" id="statTotal">0</div>
+        <div class="stat-sub">Total assigned</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <div class="stat-label">Completed</div>
+        <div class="stat-value" id="statCompleted">0</div>
+        <div class="stat-sub">Jobs done</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        <div class="stat-label">Pending</div>
+        <div class="stat-value" id="statPending">0</div>
+        <div class="stat-sub">In progress</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+        <div class="stat-label">Total Sales</div>
+        <div class="stat-value" id="statSales">0</div>
+        <div class="stat-sub">KES charged</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.6 1.22h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.8a16 16 0 0 0 6 6l.86-.86a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 21.5 16z"/></svg></div>
+        <div class="stat-label">Unresolved Follow-Ups</div>
+        <div class="stat-value" id="statFuUnresolved">0</div>
+        <div class="stat-sub">Attracts KSh 250 each</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+        <div class="stat-label">Current Penalty</div>
+        <div class="stat-value" id="statFuPenalty">0</div>
+        <div class="stat-sub">KES until resolved</div>
       </div>
     </div>
 
-    <div class="set-card admin-only">
-      <div class="set-head"><div class="set-title">Technician Pay</div><div class="set-desc">Used for technician earnings and payslips. Each technician earns the retainer plus commission on sales, less follow up (KES 250 each) and job loss penalties. Changes apply to all months because earnings are calculated live.</div></div>
-      <div class="set-body">
-        <div class="f-row">
-          <div class="f-group"><label>Monthly Retainer (KES)</label><input class="f-input" id="payRetainer" type="number" min="0" step="100" inputmode="numeric"></div>
-          <div class="f-group"><label>Commission (%)</label><input class="f-input" id="payPct" type="number" min="0" max="100" step="0.5" inputmode="decimal"></div>
-        </div>
-        <div class="f-group"><label>Commission Based On</label>
-          <select class="f-input" id="payBasis"><option value="charged">Amount charged (total sales)</option><option value="collected">Amount collected (paid so far)</option></select>
-        </div>
-        <button class="s-btn" id="savePay" type="button">Save Pay Settings</button>
-      </div>
+    <div class="filter-row">
+      <span class="filter-label">Filter:</span>
+      <select class="filter-select" id="filterStatus">
+        <option value="all">All Statuses</option>
+        <option>Pending</option>
+        <option>Completed</option>
+        <option>Completed (Awaiting Verification)</option>
+        <option>Resolved</option>
+        <option>Lost</option>
+        <option>Pending Deduction</option>
+        <option>Deducted</option>
+        <option>Waived</option>
+      </select>
+      <input class="filter-date" type="date" id="filterFrom" placeholder="From">
+      <input class="filter-date" type="date" id="filterTo" placeholder="To">
+      <select class="filter-select" id="filterBranch">
+        <option value="all">All Branches</option>
+        <option>Nairobi</option>
+        <option>Nakuru</option>
+        <option>Eldoret</option>
+        <option>Mombasa</option>
+        <option>Kisumu</option>
+        <option>Kitale</option>
+        <option>Ecolife</option>
+
+      </select>
+      <select class="filter-select" id="filterPayment">
+        <option value="all">All Payments</option>
+        <option value="paid">Fully Paid</option>
+        <option value="partial">Partial</option>
+        <option value="unpaid">Unpaid</option>
+      </select>
     </div>
 
-    <div class="set-card admin-only">
-      <div class="set-head"><div class="set-title">Company Details</div><div class="set-desc">Printed at the top of payslips. Each company has its own details.</div></div>
-      <div class="set-body">
-        <div class="f-group"><label>Company</label><select class="f-input" id="coWhich"><option value="ecolife">Ecolife Pest Control</option><option value="pestguard">Pestguard Fumigators</option><option value="pesthunters">Pest Hunters Fumigation Services</option></select></div>
-        <div class="f-row">
-          <div class="f-group"><label>Company Name</label><input class="f-input" id="coName" maxlength="60"></div>
-          <div class="f-group"><label>Phone</label><input class="f-input" id="coPhone" maxlength="30"></div>
-        </div>
-        <div class="f-row">
-          <div class="f-group"><label>Email</label><input class="f-input" id="coEmail" maxlength="60"></div>
-          <div class="f-group"><label>Address</label><input class="f-input" id="coAddress" maxlength="80"></div>
-        </div>
-        <div class="f-group"><label>Payslip Note (optional)</label><input class="f-input" id="coNote" maxlength="160" placeholder="Shown at the bottom of every payslip"></div>
-        <button class="s-btn" id="saveCo" type="button">Save Company Details</button>
-      </div>
+    <div class="jobs-wrap" id="jobsWrap">
+      <div class="empty-state"><p>Loading your jobs...</p></div>
     </div>
 
-    <div class="set-card admin-only">
-      <div class="set-head"><div class="set-title">Data Export</div><div class="set-desc">Download a backup copy as CSV files.</div></div>
-      <div class="set-body"><div class="s-actions">
-        <button class="s-btn alt" id="expBookings" type="button">Download Bookings</button>
-        <button class="s-btn alt" id="expTechs" type="button">Download Technicians</button>
+    <div class="pen-section">
+      <div class="pen-header">
+        <h3>Job Loss Penalty</h3>
+        <p>A confirmed job lost through technician negligence carries a 30% penalty of the total quoted value.</p>
+      </div>
+      <div class="pen-summary">
+        <div class="pen-sum"><div class="pen-sum-label">Pending Deduction</div><div class="pen-sum-value" id="penSumPending" style="color:#FB923C">KES 0</div><div class="pen-sum-sub" id="penSumPendingSub">0 jobs</div></div>
+        <div class="pen-sum"><div class="pen-sum-label">Deducted</div><div class="pen-sum-value" id="penSumDeducted" style="color:#C084FC">KES 0</div><div class="pen-sum-sub" id="penSumDeductedSub">0 jobs</div></div>
+        <div class="pen-sum"><div class="pen-sum-label">Waived</div><div class="pen-sum-value" id="penSumWaived" style="color:#94A3B8">KES 0</div><div class="pen-sum-sub" id="penSumWaivedSub">0 jobs</div></div>
+      </div>
+      <div class="pen-table-wrap"><div class="pen-scroll">
+        <table class="pen-table">
+          <thead><tr><th>Date</th><th>Job Ref</th><th>Client</th><th>Total Quote</th><th>Penalty %</th><th>Penalty Amount</th><th>Reason</th><th>Status</th></tr></thead>
+          <tbody id="penBody"><tr class="pen-empty"><td colspan="8">Loading...</td></tr></tbody>
+        </table>
       </div></div>
     </div>
 
   </div>
-  </div>
 </main>
-<div id="toast"></div>
 
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
-  import { getAuth, onAuthStateChanged, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
-  import { getFirestore, collection, getDocs as _getDocs, doc, getDoc, setDoc, query, where, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
+  import { initializeApp }    from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
+  import { getFirestore, collection, getDocs, doc, updateDoc, getDoc } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyBxi76PxDat-G5bjcUQ2MmPe0mGcTE-izs",
@@ -491,334 +498,545 @@ window.__CO=(function(){
     messagingSenderId: "421807560122",
     appId: "1:421807560122:web:877a49223b03ba4a477983"
   };
-  const CLOUD_NAME = 'hztm3zo8';
-  const UPLOAD_PRESET = 'Ecolife_Unsigned';
-  const ADMIN_EMAIL = 'ecolifepestguard@gmail.com';
-  const DEFAULT_BRANCHES = ['Nairobi','Nakuru','Eldoret','Mombasa','Kisumu','Kitale','Ecolife'];
 
   const app  = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const db   = getFirestore(app);
-  const getDocs = (q) => _getDocs(q).then(s => window.__CO.scope(q, s, auth));
-  auth.onAuthStateChanged(u => window.__CO.setAdmin(!!u && u.email === 'ecolifepestguard@gmail.com'));
 
-  let me = { email:'', key:'', isAdmin:false, tech:null };
-  let branchDocs = [];
-  const $ = id => document.getElementById(id);
-  const lsGet = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } };
-  const lsSet = (k,v) => { try{ localStorage.setItem(k,v); }catch(e){} };
+  const FOLLOWUP_PENALTY = 250;
 
-  function toast(msg, err){
-    const t = $('toast');
-    t.textContent = msg;
-    t.className = 'show'+(err?' err':'');
-    clearTimeout(toast._t);
-    toast._t = setTimeout(() => { t.className = ''; }, 3200);
+  /* ===== PAYROLL CORE (retainer + commission - penalties) ===== */
+  const PAY_DEFAULT = { retainer:12000, commissionPct:7, commissionBasis:'charged', followUpPenalty:250,
+                        companyName:'Ecolife Pest Control', companyPhone:'', companyEmail:'', companyAddress:'', payslipNote:'' };
+  let PAY = Object.assign({}, PAY_DEFAULT);
+
+  async function loadPayRates(){
+    try{
+      const a = await getDoc(doc(db,'settings','payroll'));
+      if(a.exists()) PAY = Object.assign({}, PAY_DEFAULT, a.data());
+    }catch(e){ console.error('Payroll rates not loaded, using defaults', e); }
+    try{
+      const c = await getDoc(doc(db,'settings','company'));
+      if(c.exists()) PAY = Object.assign({}, PAY, c.data());
+    }catch(e){ console.error('Company details not loaded', e); }
+    for(const id of ['pestguard','pesthunters']){
+      try{ const c = await getDoc(doc(db,'settings','company_'+id)); if(c.exists()) COMPS[id] = c.data(); }catch(e){ console.error('Company profile not loaded', id, e); }
+    }
   }
-  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-  function fKES(v){ return Math.round(parseFloat(v)||0).toLocaleString('en-KE'); }
-  function setBusy(btn, busy, label){ btn.disabled = busy; if(label) btn.textContent = label; }
-  function download(name, text){
-    const blob = new Blob([text], { type:'text/csv;charset=utf-8' });
+  const COMPS = {};
+  function CP(){
+    const id = window.__payCo || 'ecolife';
+    if(id === 'ecolife') return PAY;
+    return Object.assign({}, PAY, { companyName: window.__CO.nameOf(id), companyPhone:'', companyEmail:'', companyAddress:'', payslipNote:'' }, COMPS[id] || {});
+  }
+
+  function pNum(v){ return parseFloat(v)||0; }
+  function pKES(v){ return Math.round(pNum(v)).toLocaleString('en-KE'); }
+  function pEsc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function pMonthLabel(ym){ const d = new Date(ym+'-01T00:00:00'); return isNaN(d) ? ym : d.toLocaleDateString('en-KE',{month:'long',year:'numeric'}); }
+  function pThisMonth(){ const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); }
+
+  function computePay(jobs, pens, ym){
+    const LOCK = ['Lost','Pending Deduction','Deducted','Waived'];
+    const inMonth = d => typeof d === 'string' && d.slice(0,7) === ym;
+    const mj = jobs.filter(b => inMonth(b.serviceDate));
+    const earning = mj.filter(b => b.serviceRequired !== 'Follow Up Visit' && !LOCK.includes(b.status));
+    const sales = earning.reduce((t,b) => t + (PAY.commissionBasis === 'collected' ? pNum(b.amountPaid) : pNum(b.amountCharged)), 0);
+    const commission = Math.round(sales * pNum(PAY.commissionPct) / 100);
+    const retainer = pNum(PAY.retainer);
+    const gross = retainer + commission;
+    const fu = mj.filter(b => b.serviceRequired === 'Follow Up Visit' && b.status !== 'Resolved').length;
+    const fuAmt = fu * pNum(PAY.followUpPenalty);
+    const jl = pens.filter(p => inMonth(p.lostDate) && (p.status === 'Pending Deduction' || p.status === 'Deducted'));
+    const jlAmt = jl.reduce((t,p) => t + pNum(p.penaltyAmount), 0);
+    return { ym, jobs: mj.length, paidJobs: earning.length, sales, commission, retainer, gross,
+             fu, fuAmt, jlCount: jl.length, jlAmt, deductions: fuAmt + jlAmt, net: gross - fuAmt - jlAmt };
+  }
+
+  function payslipHTML(name, branch, s){
+    const row = (a,b,cls) => '<tr class="'+(cls||'')+'"><td>'+a+'</td><td class="r">'+b+'</td></tr>';
+    return '<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Payslip '+pEsc(name)+' '+pEsc(s.ym)+'</title>'
+    + '<style>body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:0;padding:24px;background:#fff}.box{max-width:680px;margin:0 auto;border:1px solid #bbb;padding:28px}'
+    + 'h1{font-size:20px;margin:0 0 4px}h2{font-size:14px;margin:22px 0 8px;text-transform:uppercase;letter-spacing:.06em;border-bottom:2px solid #111;padding-bottom:4px}'
+    + '.sub{font-size:12px;color:#555;line-height:1.5}.meta{display:flex;justify-content:space-between;gap:16px;margin-top:18px;font-size:13px;flex-wrap:wrap}'
+    + 'table{width:100%;border-collapse:collapse;font-size:13px}td{padding:7px 4px;border-bottom:1px solid #ddd}td.r{text-align:right;white-space:nowrap}'
+    + 'tr.tot td{font-weight:700;border-top:2px solid #111;border-bottom:none}tr.net td{font-weight:800;font-size:16px;border-top:2px solid #111;background:#f2f2f2}'
+    + '.note{font-size:11px;color:#555;margin-top:22px;line-height:1.5}.sig{display:flex;justify-content:space-between;margin-top:40px;font-size:12px}.sig div{width:44%;border-top:1px solid #111;padding-top:4px}'
+    + '@media print{body{padding:0}.box{border:none}}</style></head><body><div class="box">'
+    + '<h1>'+pEsc(CP().companyName||'Ecolife Pest Control')+'</h1>'
+    + '<div class="sub">'+[CP().companyAddress,CP().companyPhone,CP().companyEmail].filter(Boolean).map(pEsc).join(' | ')+'</div>'
+    + '<h2>Payslip for '+pEsc(pMonthLabel(s.ym))+'</h2>'
+    + '<div class="meta"><div><strong>Technician:</strong> '+pEsc(name)+'<br><strong>Branch:</strong> '+pEsc(branch||'--')+'</div>'
+    + '<div><strong>Generated:</strong> '+pEsc(new Date().toLocaleDateString('en-KE',{day:'2-digit',month:'short',year:'numeric'}))+'<br><strong>Jobs in month:</strong> '+s.jobs+'</div></div>'
+    + '<h2>Earnings</h2><table>'
+    + row('Monthly retainer','KES '+pKES(s.retainer))
+    + row('Sales basis ('+(PAY.commissionBasis==='collected'?'amount collected':'amount charged')+', '+s.paidJobs+' jobs)','KES '+pKES(s.sales))
+    + row('Commission at '+pNum(PAY.commissionPct)+'%','KES '+pKES(s.commission))
+    + row('Gross pay','KES '+pKES(s.gross),'tot')
+    + '</table><h2>Deductions</h2><table>'
+    + row('Unresolved follow ups ('+s.fu+' x KES '+pKES(PAY.followUpPenalty)+')','KES '+pKES(s.fuAmt))
+    + row('Job loss penalties ('+s.jlCount+')','KES '+pKES(s.jlAmt))
+    + row('Total deductions','KES '+pKES(s.deductions),'tot')
+    + '</table><table style="margin-top:14px">'+row('NET PAY','KES '+pKES(s.net),'net')+'</table>'
+    + (CP().payslipNote ? '<div class="note">'+pEsc(CP().payslipNote)+'</div>' : '')
+    + '<div class="note">This payslip is generated from the Ecolife Operations System. Figures cover jobs with a service date in the month shown.</div>'
+    + '<div class="sig"><div>Prepared by</div><div>Received by</div></div>'
+    + '</div></body></html>';
+  }
+
+  function openPayslip(name, branch, s){
+    const html = payslipHTML(name, branch, s);
+    const w = window.open('', '_blank');
+    if(w){
+      w.document.open(); w.document.write(html); w.document.close();
+      setTimeout(() => { try{ w.focus(); w.print(); }catch(e){} }, 500);
+    } else {
+      downloadText('Payslip_'+name.replace(/\s+/g,'_')+'_'+s.ym+'.html', html, 'text/html');
+    }
+  }
+
+  function downloadText(filename, text, type){
+    const blob = new Blob([text], { type: (type||'text/plain')+';charset=utf-8' });
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = name;
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
     document.body.appendChild(a); a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
+
   function csvCell(v){ const s = String(v==null?'':v); return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; }
+  const PAY_CSV_HEAD = ['Month','Technician','Branch','Jobs','Sales','Commission','Retainer','Gross','Unresolved Follow Ups','Follow Up Deduction','Job Loss Penalties','Job Loss Deduction','Total Deductions','Net Pay'];
+  function payCsvRow(name, branch, s){
+    return [s.ym,name,branch||'',s.jobs,s.sales,s.commission,s.retainer,s.gross,s.fu,s.fuAmt,s.jlCount,s.jlAmt,s.deductions,s.net].map(csvCell).join(',');
+  }
 
-  $('menuToggle').addEventListener('click', () => { $('sidebar').classList.toggle('open'); $('overlay').classList.toggle('show'); });
-  $('overlay').addEventListener('click', () => { $('sidebar').classList.remove('open'); $('overlay').classList.remove('show'); });
-  $('signOutBtn').addEventListener('click', async () => { await signOut(auth); window.location.href = '../'; });
+  let myJobs   = [];
+  let techName = '';
+  let techData = null;
+  let myPenalties = [];
+  const PENALTY_LOCKED = ['Lost','Pending Deduction','Deducted','Waived'];
 
-  /* ---------- auth and role ---------- */
+  document.getElementById('menuToggle').addEventListener('click', () => { document.getElementById('sidebar').classList.toggle('open'); document.getElementById('overlay').classList.toggle('show'); });
+  document.getElementById('overlay').addEventListener('click', () => { document.getElementById('sidebar').classList.remove('open'); document.getElementById('overlay').classList.remove('show'); });
+  document.getElementById('signOutBtn').addEventListener('click', async () => {
+    await signOut(auth);
+    window.location.href = '../';
+  });
+
   onAuthStateChanged(auth, async (user) => {
-    if(!user){ window.location.href = '../'; return; }
-    me.email = user.email;
-    me.key = (user.email||'').toLowerCase();
-    me.isAdmin = user.email === ADMIN_EMAIL;
-    if(!me.isAdmin){
-      try{
-        const s = await getDocs(collection(db,'technicians'));
-        s.forEach(d => { if(d.data().email === user.email) me.tech = { id:d.id, ...d.data() }; });
-      }catch(e){ console.error(e); }
-      if(!me.tech){ window.location.href = '../'; return; }
-      document.body.classList.add('tech-mode');
-      { const r = document.querySelector('.user-role'); if(r) r.textContent = 'Technician'; }
-    }
-    $('profEmail').value = user.email;
-    $('userName').textContent = user.email.split('@')[0];
-    $('userAvatar').textContent = user.email.charAt(0).toUpperCase();
-    $('notifyToggle').checked = lsGet('ecolife_notify') !== 'off';
-    await loadProfile();
-    if(me.isAdmin){
-      await Promise.all([loadBranches(), loadPay(), loadCompany()]);
-    } else {
-      await renderTechDetails();
-    }
+    if (!user) { window.location.href = '../'; return; }
+    const techSnap = await getDocs(collection(db,'technicians'));
+    techSnap.forEach(d => {
+      if(d.data().email===user.email) techData={ id:d.id, ...d.data() };
+    });
+    if(!techData){ window.location.href='../'; return; }
+    techName = techData.name||user.email.split('@')[0];
+    document.getElementById('welcomeHeading').textContent   = 'Welcome, '+techName;
+    document.getElementById('welcomeSub').textContent       = 'Here are your assigned jobs for '+(techData.branch||'your branch')+'.';
+    document.getElementById('techBranchDisplay').textContent = techData.branch||'--';
+    document.getElementById('techNameBadge').textContent    = techName;
+    document.getElementById('userName').textContent = techName;
+    document.getElementById('userAvatar').textContent = (techName.charAt(0)||'T').toUpperCase();
+    await loadJobs();
   });
 
-  /* ---------- profile ---------- */
-  function paintPhoto(url, name){
-    const big = $('profPhoto');
-    const av = $('userAvatar');
-    const initial = ((name||me.email||'E').charAt(0)||'E').toUpperCase();
-    if(url){
-      const css = 'url("'+String(url).replace(/"/g,'%22')+'")';
-      big.style.backgroundImage = css; big.textContent = '';
-      av.style.backgroundImage = css; av.style.backgroundSize = 'cover'; av.style.backgroundPosition = 'center'; av.style.color = 'transparent';
-    } else {
-      big.style.backgroundImage = ''; big.textContent = initial;
-    }
-  }
-  async function loadProfile(){
-    let p = {};
-    try{ const s = await getDoc(doc(db,'profiles',me.key)); if(s.exists()) p = s.data(); }catch(e){ console.error(e); }
-    $('dispName').value = p.displayName || (me.tech ? me.tech.name : '') || '';
-    if(p.displayName) $('userName').textContent = p.displayName;
-    paintPhoto(p.photoURL, p.displayName || (me.tech && me.tech.name));
-  }
-  function cacheProfile(patch){
-    let cur = {};
-    try{ cur = JSON.parse(lsGet('ecolife_profile_'+me.key) || '{}'); }catch(e){}
-    lsSet('ecolife_profile_'+me.key, JSON.stringify(Object.assign(cur, patch)));
-  }
+  async function loadJobs(){
+    const snap = await getDocs(collection(db,'bookings'));
+    const all  = snap.docs.map(d => ({ id:d.id, ...d.data() }));
+    myJobs     = all.filter(b => b.technicianAssigned===techName);
+    myJobs.sort((a,b) => (b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
 
-  async function resizeImage(file){
+    // browser notification for new jobs
+    const lastSeen  = parseInt(localStorage.getItem('lastSeen_'+techName)||'0');
+    const newJobs   = myJobs.filter(b => (b.createdAt?.seconds||0)*1000 > lastSeen);
+    localStorage.setItem('lastSeen_'+techName, Date.now().toString());
+
+    if(newJobs.length > 0 && localStorage.getItem('ecolife_notify') !== 'off'){
+      if(Notification.permission === 'granted'){
+        new Notification('Ecolife System', {
+          body: 'You have '+newJobs.length+' new job'+(newJobs.length>1?'s':'')+' assigned to you.'
+        });
+      } else if(Notification.permission !== 'denied'){
+        Notification.requestPermission().then(permission => {
+          if(permission === 'granted'){
+            new Notification('Ecolife System', {
+              body: 'You have '+newJobs.length+' new job'+(newJobs.length>1?'s':'')+' assigned to you.'
+            });
+          }
+        });
+      }
+    }
+
     try{
-      const bmp = await createImageBitmap(file);
-      const size = 480;
-      const side = Math.min(bmp.width, bmp.height);
-      const cv = document.createElement('canvas');
-      cv.width = size; cv.height = size;
-      cv.getContext('2d').drawImage(bmp, (bmp.width-side)/2, (bmp.height-side)/2, side, side, 0, 0, size, size);
-      const blob = await new Promise(res => cv.toBlob(res, 'image/jpeg', 0.86));
-      return blob || file;
-    }catch(e){ return file; }
-  }
-  async function uploadToCloudinary(file){
-    const fd = new FormData();
-    fd.append('file', file);
-    fd.append('upload_preset', UPLOAD_PRESET);
-    const r = await fetch('https://api.cloudinary.com/v1_1/'+CLOUD_NAME+'/image/upload', { method:'POST', body:fd });
-    if(!r.ok) throw new Error('Upload failed ('+r.status+')');
-    const j = await r.json();
-    if(!j.secure_url) throw new Error('No image URL returned');
-    return j.secure_url;
+      const ps = await getDocs(collection(db,'joblosses'));
+      myPenalties = ps.docs.map(d => ({ id:d.id, ...d.data() }))
+        .filter(p => p.technicianName === techName)
+        .sort((a,b) => (b.lostDate||'').localeCompare(a.lostDate||''));
+    } catch(e){ console.error('Could not load job loss penalties', e); myPenalties = []; }
+    renderPenalties();
+    await loadPayRates();
+    renderEarnings();
+
+    applyFilters();
   }
 
-  $('photoBtn').addEventListener('click', () => $('photoFile').click());
-  $('photoFile').addEventListener('change', async () => {
-    const f = $('photoFile').files[0];
-    if(!f) return;
-    if(!/^image\//.test(f.type)){ toast('Please choose an image file', true); return; }
-    if(f.size > 15*1024*1024){ toast('Image is too large (15 MB max)', true); return; }
-    setBusy($('photoBtn'), true, 'Uploading...');
-    $('photoMsg').textContent = 'Uploading photo...';
-    try{
-      const blob = await resizeImage(f);
-      const url = await uploadToCloudinary(blob);
-      await setDoc(doc(db,'profiles',me.key), { email:me.email, photoURL:url, updatedAt:serverTimestamp() }, { merge:true });
-      cacheProfile({ photoURL:url });
-      paintPhoto(url, $('dispName').value);
-      $('photoMsg').textContent = 'Photo updated.';
-      toast('Profile photo updated');
-    }catch(e){
-      console.error(e);
-      $('photoMsg').textContent = 'Upload failed. Check your connection and try again.';
-      toast('Photo upload failed', true);
+
+  /* ===== EARNINGS (technician view) ===== */
+  function currentSlip(){
+    const ym = document.getElementById('earnMonth').value || pThisMonth();
+    return computePay(myJobs, myPenalties, ym);
+  }
+  function renderEarnings(){
+    const s = currentSlip();
+    const set = (id,v) => { const el = document.getElementById(id); if(el) el.textContent = v; };
+    set('earnSales','KES '+pKES(s.sales));
+    set('earnJobs', s.paidJobs+' job'+(s.paidJobs!==1?'s':'')+' counted');
+    set('earnCommLabel','Commission ('+pNum(PAY.commissionPct)+'%)');
+    set('earnComm','KES '+pKES(s.commission));
+    set('earnRet','KES '+pKES(s.retainer));
+    set('earnGross','KES '+pKES(s.gross));
+    set('earnDed','KES '+pKES(s.deductions));
+    set('earnDedNote', s.deductions>0 ? (s.fu+' follow up, '+s.jlCount+' job loss') : 'No penalties');
+    set('earnNet','KES '+pKES(s.net));
+  }
+  document.getElementById('earnMonth').value = pThisMonth();
+  document.getElementById('earnMonth').addEventListener('change', renderEarnings);
+  document.getElementById('earnPayslipBtn').addEventListener('click', () => {
+    window.__payCo = techData ? window.__CO.coOf(techData) : 'ecolife'; openPayslip(techName, techData ? techData.branch : '', currentSlip());
+  });
+  document.getElementById('earnCsvBtn').addEventListener('click', () => {
+    const s = currentSlip();
+    downloadText('Payslip_'+techName.replace(/\s+/g,'_')+'_'+s.ym+'.csv', PAY_CSV_HEAD.join(',')+'\n'+payCsvRow(techName, techData?techData.branch:'', s)+'\n', 'text/csv');
+  });
+
+  function renderPenalties(){
+    const sum = st => myPenalties.filter(p=>p.status===st).reduce((t,p)=>t+(parseFloat(p.penaltyAmount)||0),0);
+    const cnt = st => myPenalties.filter(p=>p.status===st).length;
+    const jobsTxt = n => n+' job'+(n!==1?'s':'');
+    document.getElementById('penSumPending').textContent    = 'KES '+fKES(sum('Pending Deduction'));
+    document.getElementById('penSumDeducted').textContent   = 'KES '+fKES(sum('Deducted'));
+    document.getElementById('penSumWaived').textContent     = 'KES '+fKES(sum('Waived'));
+    document.getElementById('penSumPendingSub').textContent  = jobsTxt(cnt('Pending Deduction'));
+    document.getElementById('penSumDeductedSub').textContent = jobsTxt(cnt('Deducted'));
+    document.getElementById('penSumWaivedSub').textContent   = jobsTxt(cnt('Waived'));
+    const tbody = document.getElementById('penBody');
+    if(myPenalties.length===0){
+      tbody.innerHTML = '<tr class="pen-empty"><td colspan="8">No job loss penalties. Keep it up.</td></tr>';
+      return;
     }
-    setBusy($('photoBtn'), false, 'Choose Photo');
-    $('photoFile').value = '';
-  });
-
-  $('saveProfile').addEventListener('click', async () => {
-    const name = $('dispName').value.trim();
-    setBusy($('saveProfile'), true, 'Saving...');
-    try{
-      await setDoc(doc(db,'profiles',me.key), { email:me.email, displayName:name, updatedAt:serverTimestamp() }, { merge:true });
-      cacheProfile({ displayName:name });
-      if(name) $('userName').textContent = name;
-      toast('Profile saved');
-    }catch(e){ console.error(e); toast('Could not save profile', true); }
-    setBusy($('saveProfile'), false, 'Save Profile');
-  });
-
-  async function renderTechDetails(){
-    const t = me.tech || {};
-    let pay = { retainer:12000, commissionPct:7 };
-    try{ const s = await getDoc(doc(db,'settings','payroll')); if(s.exists()) pay = Object.assign(pay, s.data()); }catch(e){}
-    const kv = (a,b) => '<div class="kv"><span>'+a+'</span><b>'+esc(b||'--')+'</b></div>';
-    $('techDetails').innerHTML = kv('Name', t.name) + kv('Branch', t.branch) + kv('Phone', t.phone) + kv('Email', t.email)
-      + kv('Monthly retainer', 'KES '+fKES(pay.retainer)) + kv('Commission on sales', (parseFloat(pay.commissionPct)||0)+'%');
+    tbody.innerHTML = myPenalties.map(p => `<tr>
+      <td>${fDate(p.lostDate)}</td>
+      <td>${esc(p.jobRef||('JOB-'+String(p.bookingId||p.id).slice(0,6).toUpperCase()))}</td>
+      <td>${esc(p.clientName||'--')}</td>
+      <td class="pen-amt">KES ${fKES(p.quoteValue)}</td>
+      <td>${esc(p.penaltyPercent||30)}%</td>
+      <td class="pen-due">KES ${fKES(p.penaltyAmount)}</td>
+      <td>${esc(p.reason||'Technician Negligence')}</td>
+      <td><span class="status-badge ${statusClass(p.status)}">${esc(p.status||'Pending Deduction')}</span></td>
+    </tr>`).join('');
   }
 
-  /* ---------- notifications and password ---------- */
-  $('notifyToggle').addEventListener('change', async () => {
-    const on = $('notifyToggle').checked;
-    lsSet('ecolife_notify', on ? 'on' : 'off');
-    if(on && 'Notification' in window && Notification.permission === 'default'){
-      try{ await Notification.requestPermission(); }catch(e){}
-    }
-    toast(on ? 'Notifications on for this device' : 'Notifications off for this device');
-  });
-  $('resetPw').addEventListener('click', async () => {
-    setBusy($('resetPw'), true, 'Sending...');
-    try{ await sendPasswordResetEmail(auth, me.email); toast('Reset email sent to '+me.email); }
-    catch(e){ console.error(e); toast('Could not send reset email', true); }
-    setBusy($('resetPw'), false, 'Send Password Reset Email');
+  ['filterStatus','filterFrom','filterTo','filterBranch','filterPayment'].forEach(id => {
+    document.getElementById(id).addEventListener('change',applyFilters);
   });
 
-  /* ---------- branches (admin) ---------- */
-  function slug(n){ return n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || ('b'+Date.now()); }
+  function applyFilters(){
+    const status  = document.getElementById('filterStatus').value;
+    const from    = document.getElementById('filterFrom').value;
+    const to      = document.getElementById('filterTo').value;
+    const branch  = document.getElementById('filterBranch').value;
+    const payment = document.getElementById('filterPayment').value;
+    const filtered = myJobs.filter(b => {
+      const matchStatus  = status==='all'||b.status===status;
+      const matchFrom    = !from||(b.serviceDate&&b.serviceDate>=from);
+      const matchTo      = !to||(b.serviceDate&&b.serviceDate<=to);
+      const matchBranch  = branch==='all'||b.branch===branch;
+      const charged=parseFloat(b.amountCharged)||0;
+      const paid=parseFloat(b.amountPaid)||0;
+      const balance=charged-paid;
+      let matchPayment=true;
+      if(payment==='paid')    matchPayment=balance<=0&&charged>0;
+      if(payment==='partial') matchPayment=paid>0&&balance>0;
+      if(payment==='unpaid')  matchPayment=paid===0&&charged>0;
+      return matchStatus&&matchFrom&&matchTo&&matchBranch&&matchPayment;
+    });
+    updateStats(filtered);
+    renderJobs(filtered);
+  }
+
+  function updateStats(jobs){
+    const completed = jobs.filter(b=>b.status==='Completed'||b.status==='Paid').length;
+    const pending   = jobs.filter(b=>b.status==='Pending'||b.status==='Assigned').length;
+    const sales     = jobs.reduce((s,b)=>s+(parseFloat(b.amountCharged)||0),0);
+    const fuUnresolved = jobs.filter(b=>b.serviceRequired==='Follow Up Visit'&&b.status!=='Resolved').length;
+    document.getElementById('statTotal').textContent      = jobs.length;
+    document.getElementById('statCompleted').textContent  = completed;
+    document.getElementById('statPending').textContent    = pending;
+    document.getElementById('statSales').textContent      = fKES(sales);
+    document.getElementById('statFuUnresolved').textContent = fuUnresolved;
+    document.getElementById('statFuPenalty').textContent    = fKES(fuUnresolved * FOLLOWUP_PENALTY);
+  }
+
+  function renderJobs(jobs){
+    const wrap = document.getElementById('jobsWrap');
+    if(jobs.length===0){
+      wrap.innerHTML='<div class="empty-state"><p>No jobs found for the selected filters.</p></div>';
+      return;
+    }
+    wrap.innerHTML = jobs.map(b => {
+      const bal      = parseFloat(b.balance)||0;
+      const balClass = bal>0?'balance-pill':'balance-pill clear';
+      const balText  = bal>0?'Balance: KES '+fKES(bal):'Fully Paid';
+      return `<div class="job-card" id="card-${b.id}">
+        <div class="job-card-top" onclick="toggleCard('${b.id}')">
+          <div>
+            <div class="job-client-name">${esc(b.clientName||'--')} ${window.__CO.chip(window.__CO.coOf(b))}</div>
+            <div class="job-meta">
+              <span class="job-meta-item">
+                <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                ${esc(b.location||'--')}${b.estate?', '+esc(b.estate):''}
+              </span>
+              <span class="job-meta-item">
+                <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                ${fDate(b.serviceDate)}${b.serviceTime?' at '+b.serviceTime:''}
+              </span>
+              <span class="job-meta-item">
+                <svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                ${esc(b.serviceRequired||'--')}
+              </span>
+            </div>
+          </div>
+          <div class="job-right">
+            <span class="status-badge ${statusClass(b.status)}">${esc(b.status||'Pending')}</span>
+            <span class="job-amount">KES ${fKES(b.amountCharged)}</span>
+          </div>
+        </div>
+        <div class="job-card-body">
+          <div class="detail-grid">
+            <div class="detail-item">
+              <div class="detail-label">Client Phone</div>
+              <div class="detail-value"><a href="tel:${esc(b.clientPhone||'')} " style="color:var(--green);text-decoration:none;font-weight:600">${esc(b.clientPhone||'--')}</a></div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Pest Targeted</div>
+              <div class="detail-value">${esc(b.pestTargeted||'--')}</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Property Size</div>
+              <div class="detail-value">${esc(b.propertySize||'--')}</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Branch</div>
+              <div class="detail-value">${esc(b.branch||'--')}</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Amount Charged</div>
+              <div class="detail-value" style="font-family:'Montserrat',sans-serif;font-weight:700">KES ${fKES(b.amountCharged)}</div>
+            </div>
+            <div class="detail-item">
+              <div class="detail-label">Amount Paid</div>
+              <div class="detail-value" style="font-family:'Montserrat',sans-serif;font-weight:700">KES ${fKES(b.amountPaid)}</div>
+            </div>
+            <div class="detail-item detail-full">
+              <div class="detail-label">Balance</div>
+              <div class="detail-value"><span class="${balClass}">${balText}</span></div>
+            </div>
+            ${b.notes?`<div class="detail-item detail-full"><div class="detail-label">Notes</div><div class="detail-value">${esc(b.notes)}</div></div>`:''}
+          </div>
+          <div class="status-row" style="flex-direction:column;align-items:stretch;gap:10px">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <label>Amount Paid (KES)</label>
+              <input type="number" id="paid-${b.id}" value="${parseFloat(b.amountPaid)||0}" min="0" style="flex:1;min-width:100px;padding:8px 12px;border:1px solid var(--green-border);border-radius:7px;font-family:'Inter',sans-serif;font-size:13px;color:var(--text);background:var(--bg-input);outline:none">
+              <button class="btn-update" onclick="updatePaid('${b.id}',${parseFloat(b.amountCharged)||0})">Save</button>
+            </div>
+            ${PENALTY_LOCKED.includes(b.status) ? lockedControl(b) : b.serviceRequired === 'Follow Up Visit' ? followUpControl(b) : `
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <label>Update Status</label>
+              <select id="sel-${b.id}" style="flex:1;min-width:130px;padding:8px 12px;border:1px solid var(--green-border);border-radius:7px;font-family:'Inter',sans-serif;font-size:13px;color:var(--text);background:var(--bg-input);outline:none;-webkit-appearance:none;appearance:none">
+                <option ${b.status==='Pending'?'selected':''}>Pending</option>
+                <option ${b.status==='Assigned'?'selected':''}>Assigned</option>
+                <option ${b.status==='Completed'?'selected':''}>Completed</option>
+                <option ${b.status==='Paid'?'selected':''}>Paid</option>
+              </select>
+              <button class="btn-update" onclick="updateStatus('${b.id}')">Update</button>
+            </div>`}
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  window.toggleCard = function(id){
+    const card = document.getElementById('card-'+id);
+    if(card) card.classList.toggle('expanded');
+  };
+
+  window.updatePaid = async function(id, charged){
+    const newPaid    = parseFloat(document.getElementById('paid-'+id).value)||0;
+    const newBalance = charged - newPaid;
+    try{
+      await updateDoc(doc(db,'bookings',id),{amountPaid:newPaid,balance:newBalance});
+      const idx=myJobs.findIndex(b=>b.id===id);
+      if(idx>-1){myJobs[idx].amountPaid=newPaid;myJobs[idx].balance=newBalance;}
+      applyFilters();
+      showToast('Amount paid updated to KES '+newPaid.toLocaleString('en-KE')+'.','success');
+    } catch(e){ showToast('Failed to update amount. Please try again.','error'); }
+  };
+
+  window.updateStatus = async function(id){
+    const newStatus = document.getElementById('sel-'+id).value;
+    try{
+      await updateDoc(doc(db,'bookings',id),{status:newStatus});
+      const idx = myJobs.findIndex(b=>b.id===id);
+      if(idx>-1) myJobs[idx].status=newStatus;
+      applyFilters();
+      showToast('Status updated to '+newStatus+'.','success');
+    } catch(e){ showToast('Failed to update status. Please try again.','error'); }
+  };
+
+  function lockedControl(b){
+    return `<div class="locked-note">This job is marked <strong>${esc(b.status)}</strong>. Status changes on it are handled by the admin.</div>`;
+  }
+
+  function followUpControl(b){
+    if(b.status==='Resolved'){
+      return `<div class="followup-note">This follow up has been verified and resolved by the admin.</div>`;
+    }
+    if(b.status==='Completed (Awaiting Verification)'){
+      return `<div class="followup-note">Marked complete. <span class="penalty-tag">Penalty active until admin verifies</span></div>`;
+    }
+    return `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span class="followup-note">Unresolved follow ups carry a <strong>KSh ${FOLLOWUP_PENALTY}</strong> penalty. Mark complete once the visit is done.</span>
+      <button class="btn-mark-complete" onclick="markFollowUpComplete('${b.id}')">Mark as Completed</button>
+    </div>`;
+  }
+
+  window.markFollowUpComplete = async function(id){
+    try{
+      await updateDoc(doc(db,'bookings',id),{status:'Completed (Awaiting Verification)'});
+      const idx = myJobs.findIndex(b=>b.id===id);
+      if(idx>-1) myJobs[idx].status='Completed (Awaiting Verification)';
+      applyFilters();
+      showToast('Follow up marked complete. Awaiting admin verification.','success');
+    } catch(e){ showToast('Failed to update follow up. Please try again.','error'); }
+  };
+
+  function statusClass(status){
+    return (status||'pending').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/(^-|-$)/g,'');
+  }
+
+  function showToast(msg,type){
+    const t=document.getElementById('toast');
+    t.textContent=msg;t.className='toast '+type;
+    setTimeout(()=>{t.className='toast';},4000);
+  }
+
+  function fKES(val){ const n=parseFloat(val)||0; return n.toLocaleString('en-KE',{minimumFractionDigits:0,maximumFractionDigits:0}); }
+  function fDate(val){ if(!val) return '--'; const d=new Date(val); return isNaN(d)?val:d.toLocaleDateString('en-KE',{day:'2-digit',month:'short',year:'numeric'}); }
+  function esc(str){ return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+</script>
+
+<!-- SETTINGS INTEGRATION: profile photo, dynamic branches, preferences -->
+<script type="module">
+  import { getApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
+  import { getFirestore, collection, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
+
+  const app  = getApp();
+  const auth = getAuth(app);
+  const db   = getFirestore(app);
+  const DEFAULTS = ['Nairobi','Nakuru','Eldoret','Mombasa','Kisumu','Kitale','Ecolife'];
+  const ls = {
+    get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+    set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  };
+
+  function paintProfile(p, email){
+    if(!p) return;
+    const av = document.getElementById('userAvatar');
+    if(av){
+      if(p.photoURL){
+        av.style.backgroundImage = 'url("'+String(p.photoURL).replace(/"/g,'%22')+'")';
+        av.style.backgroundSize = 'cover';
+        av.style.backgroundPosition = 'center';
+        av.style.color = 'transparent';
+      }
+      const un = document.getElementById('userName');
+      if(un && p.displayName) un.textContent = p.displayName;
+    } else if(p.photoURL && document.getElementById('techNameBadge') && !document.getElementById('techPhoto')){
+      const img = document.createElement('img');
+      img.id = 'techPhoto';
+      img.src = p.photoURL;
+      img.alt = '';
+      img.style.cssText = 'width:30px;height:30px;border-radius:50%;object-fit:cover;border:1px solid rgba(0,230,118,0.35);margin-right:4px';
+      const badge = document.getElementById('techNameBadge');
+      badge.parentNode.insertBefore(img, badge);
+    }
+  }
+
+  function applyBranches(list){
+    window.__branches = list;
+    document.querySelectorAll('select').forEach(sel => {
+      const opts = Array.from(sel.options);
+      if(!opts.some(o => DEFAULTS.includes((o.value||o.text).trim()))) return;
+      const current = sel.value;
+      opts.forEach(o => { if(DEFAULTS.includes((o.value||o.text).trim())) o.remove(); });
+      list.forEach(n => {
+        const o = document.createElement('option');
+        o.value = n; o.textContent = n;
+        sel.appendChild(o);
+      });
+      if(Array.from(sel.options).some(o => o.value === current)) sel.value = current;
+    });
+    window.dispatchEvent(new Event('branchesLoaded'));
+  }
+
+  async function extendTechStrip(list){
+    const strip = document.querySelector('.summary-strip');
+    if(!strip || !document.getElementById('countNairobi')) return;
+    const extra = list.filter(n => !DEFAULTS.includes(n));
+    if(!extra.length) return;
+    try{
+      const s = await getDocs(collection(db,'technicians'));
+      const techs = s.docs.map(d => d.data());
+      extra.forEach(n => {
+        const d = document.createElement('div');
+        d.className = 'strip-item';
+        const a = document.createElement('span'); a.className = 'strip-label'; a.textContent = n;
+        const b = document.createElement('span'); b.className = 'strip-value'; b.textContent = techs.filter(t => t.branch === n).length;
+        d.appendChild(a); d.appendChild(b);
+        strip.appendChild(d);
+      });
+    }catch(e){ console.error(e); }
+  }
+
   async function loadBranches(){
     try{
       const s = await getDocs(collection(db,'branches'));
-      branchDocs = s.docs.map(d => ({ id:d.id, ...d.data() }));
-      branchDocs.sort((a,b) => (a.order||0)-(b.order||0) || String(a.name).localeCompare(String(b.name)));
-    }catch(e){ console.error(e); toast('Could not load branches', true); branchDocs = []; }
-    renderBranches();
+      const rows = s.docs.map(d => d.data()).filter(b => b && b.name && b.active !== false);
+      if(!rows.length) return;
+      rows.sort((a,b) => (a.order||0)-(b.order||0) || String(a.name).localeCompare(String(b.name)));
+      const list = rows.map(b => b.name);
+      applyBranches(list);
+      extendTechStrip(list);
+    }catch(e){ console.error('Branches not loaded, using defaults', e); }
   }
-  function renderBranches(){
-    const el = $('branchList');
-    if(!branchDocs.length){
-      el.innerHTML = '<div class="f-hint" style="margin-bottom:8px">Using the default branches until you save your own list. Adding or editing one saves all of these first.</div>'
-        + DEFAULT_BRANCHES.map(n => '<div class="b-row"><div><span class="b-name">'+esc(n)+'</span><span class="b-badge">Default</span></div></div>').join('')
-        + '<div class="b-row"><button class="s-btn alt sm" id="seedBtn" type="button">Save as my branch list</button></div>';
-      const sb = $('seedBtn'); if(sb) sb.addEventListener('click', async () => { await ensureSeeded(); await loadBranches(); toast('Branch list saved'); });
-      return;
-    }
-    el.innerHTML = branchDocs.map(b => '<div class="b-row"><div><span class="b-name">'+esc(b.name)+'</span><span class="b-badge'+(b.active===false?' off':'')+'">'+(b.active===false?'Hidden':'Active')+'</span></div>'
-      + '<div class="s-actions"><button class="s-btn alt sm" data-ren="'+esc(b.id)+'" type="button">Rename</button>'
-      + '<button class="s-btn '+(b.active===false?'alt':'warn')+' sm" data-tog="'+esc(b.id)+'" type="button">'+(b.active===false?'Show':'Hide')+'</button></div></div>').join('');
-  }
-  async function ensureSeeded(){
-    if(branchDocs.length) return;
-    const b = writeBatch(db);
-    DEFAULT_BRANCHES.forEach((n,i) => b.set(doc(db,'branches',slug(n)), { name:n, active:true, order:i+1, createdAt:serverTimestamp() }));
-    await b.commit();
-    await loadBranches();
-  }
-  $('addBranch').addEventListener('click', async () => {
-    const name = $('newBranch').value.trim().replace(/\s+/g,' ');
-    if(!name){ toast('Enter a branch name', true); return; }
-    const all = branchDocs.length ? branchDocs.map(b => b.name) : DEFAULT_BRANCHES;
-    if(all.some(n => n.toLowerCase() === name.toLowerCase())){ toast('That branch already exists', true); return; }
-    setBusy($('addBranch'), true, 'Adding...');
-    try{
-      await ensureSeeded();
-      const order = branchDocs.reduce((m,b) => Math.max(m, b.order||0), 0) + 1;
-      await setDoc(doc(db,'branches',slug(name)), { name, active:true, order, createdAt:serverTimestamp() });
-      $('newBranch').value = '';
-      await loadBranches();
-      toast(name+' added');
-    }catch(e){ console.error(e); toast('Could not add branch', true); }
-    setBusy($('addBranch'), false, 'Add');
-  });
 
-  async function commitInChunks(refs, patch){
-    for(let i=0;i<refs.length;i+=400){
-      const b = writeBatch(db);
-      refs.slice(i,i+400).forEach(r => b.update(r, patch));
-      await b.commit();
-    }
-  }
-  async function renameBranch(id){
-    const cur = branchDocs.find(b => b.id === id);
-    if(!cur) return;
-    const input = window.prompt('New name for "'+cur.name+'"', cur.name);
-    if(input === null) return;
-    const name = input.trim().replace(/\s+/g,' ');
-    if(!name || name === cur.name) return;
-    if(branchDocs.some(b => b.id !== id && b.name.toLowerCase() === name.toLowerCase())){ toast('That name is already used', true); return; }
+  onAuthStateChanged(auth, async (user) => {
+    if(!user) return;
+    const email = (user.email||'').toLowerCase();
+    const cached = ls.get('ecolife_profile_'+email);
+    if(cached){ try{ paintProfile(JSON.parse(cached), email); }catch(e){} }
     try{
-      const q = c => getDocs(query(collection(db,c), where('branch','==',cur.name)));
-      const [bk, tc, jl] = await Promise.all([q('bookings'), q('technicians'), q('joblosses')]);
-      const msg = 'Rename "'+cur.name+'" to "'+name+'"?\n\nThis will also update '+bk.size+' booking(s), '+tc.size+' technician(s) and '+jl.size+' penalty record(s).';
-      if(!window.confirm(msg)) return;
-      toast('Updating records, please wait...');
-      await commitInChunks(bk.docs.map(d => d.ref), { branch:name });
-      await commitInChunks(tc.docs.map(d => d.ref), { branch:name });
-      await commitInChunks(jl.docs.map(d => d.ref), { branch:name });
-      await setDoc(doc(db,'branches',id), { name }, { merge:true });
-      await loadBranches();
-      toast('Branch renamed');
-    }catch(e){ console.error(e); toast('Rename failed. Nothing was lost, try again.', true); }
-  }
-  async function toggleBranch(id){
-    const cur = branchDocs.find(b => b.id === id);
-    if(!cur) return;
-    const hide = cur.active !== false;
-    if(hide && !window.confirm('Hide "'+cur.name+'" from all dropdowns? Existing records keep this branch name.')) return;
-    try{
-      await setDoc(doc(db,'branches',id), { active: !hide }, { merge:true });
-      await loadBranches();
-      toast(hide ? 'Branch hidden' : 'Branch shown');
-    }catch(e){ console.error(e); toast('Could not update branch', true); }
-  }
-  $('branchList').addEventListener('click', async e => {
-    const r = e.target.closest('[data-ren]'); const t = e.target.closest('[data-tog]');
-    if(r){ await ensureSeeded(); renameBranch(r.getAttribute('data-ren')); }
-    else if(t){ toggleBranch(t.getAttribute('data-tog')); }
-  });
-
-  /* ---------- pay and company (admin) ---------- */
-  async function loadPay(){
-    let p = { retainer:12000, commissionPct:7, commissionBasis:'charged' };
-    try{ const s = await getDoc(doc(db,'settings','payroll')); if(s.exists()) p = Object.assign(p, s.data()); }catch(e){ console.error(e); }
-    $('payRetainer').value = p.retainer; $('payPct').value = p.commissionPct; $('payBasis').value = p.commissionBasis || 'charged';
-  }
-  $('savePay').addEventListener('click', async () => {
-    const retainer = parseFloat($('payRetainer').value);
-    const pct = parseFloat($('payPct').value);
-    if(!(retainer >= 0) || !(pct >= 0 && pct <= 100)){ toast('Enter a valid retainer and a percentage from 0 to 100', true); return; }
-    if(!window.confirm('Save retainer KES '+fKES(retainer)+' and '+pct+'% commission? This changes how all technician earnings are calculated.')) return;
-    setBusy($('savePay'), true, 'Saving...');
-    try{
-      await setDoc(doc(db,'settings','payroll'), { retainer, commissionPct:pct, commissionBasis:$('payBasis').value, updatedAt:serverTimestamp(), updatedBy:me.email }, { merge:true });
-      toast('Pay settings saved');
-    }catch(e){ console.error(e); toast('Could not save pay settings', true); }
-    setBusy($('savePay'), false, 'Save Pay Settings');
-  });
-  const coDocId = id => id === 'ecolife' ? 'company' : 'company_' + id;
-  async function loadCompany(){
-    const id = $('coWhich').value;
-    let c = { companyName: window.__CO.nameOf(id) };
-    try{ const s = await getDoc(doc(db,'settings',coDocId(id))); if(s.exists()) c = Object.assign(c, s.data()); }catch(e){ console.error(e); }
-    $('coName').value = c.companyName||''; $('coPhone').value = c.companyPhone||''; $('coEmail').value = c.companyEmail||'';
-    $('coAddress').value = c.companyAddress||''; $('coNote').value = c.payslipNote||'';
-  }
-  $('coWhich').addEventListener('change', loadCompany);
-  $('saveCo').addEventListener('click', async () => {
-    setBusy($('saveCo'), true, 'Saving...');
-    try{
-      await setDoc(doc(db,'settings',coDocId($('coWhich').value)), { companyName:$('coName').value.trim(), companyPhone:$('coPhone').value.trim(), companyEmail:$('coEmail').value.trim(),
-        companyAddress:$('coAddress').value.trim(), payslipNote:$('coNote').value.trim(), updatedAt:serverTimestamp() }, { merge:true });
-      toast('Company details saved');
-    }catch(e){ console.error(e); toast('Could not save company details', true); }
-    setBusy($('saveCo'), false, 'Save Company Details');
-  });
-
-  /* ---------- export (admin) ---------- */
-  $('expBookings').addEventListener('click', async () => {
-    setBusy($('expBookings'), true, 'Preparing...');
-    try{
-      const s = await getDocs(collection(db,'bookings'));
-      const cols = ['bookingDate','serviceDate','serviceTime','company','branch','clientName','clientPhone','location','estate','serviceRequired','pestTargeted','propertySize','amountCharged','amountPaid','balance','technicianAssigned','status','notes','lossReason','lostDate'];
-      const rows = s.docs.map(d => cols.map(c => csvCell(c==='company' ? window.__CO.nameOf(window.__CO.coOf(d.data())) : d.data()[c])).join(','));
-      download('Ecolife_Bookings_'+window.__CO.cur()+'_'+new Date().toISOString().slice(0,10)+'.csv', cols.join(',')+'\n'+rows.join('\n')+'\n');
-    }catch(e){ console.error(e); toast('Export failed', true); }
-    setBusy($('expBookings'), false, 'Download Bookings');
-  });
-  $('expTechs').addEventListener('click', async () => {
-    setBusy($('expTechs'), true, 'Preparing...');
-    try{
-      const s = await getDocs(collection(db,'technicians'));
-      const cols = ['name','email','company','branch','phone'];
-      const rows = s.docs.map(d => cols.map(c => csvCell(c==='company' ? window.__CO.nameOf(window.__CO.coOf(d.data())) : d.data()[c])).join(','));
-      download('Ecolife_Technicians_'+window.__CO.cur()+'_'+new Date().toISOString().slice(0,10)+'.csv', cols.join(',')+'\n'+rows.join('\n')+'\n');
-    }catch(e){ console.error(e); toast('Export failed', true); }
-    setBusy($('expTechs'), false, 'Download Technicians');
+      const s = await getDoc(doc(db,'profiles',email));
+      if(s.exists()){
+        const p = s.data();
+        ls.set('ecolife_profile_'+email, JSON.stringify({photoURL:p.photoURL||'', displayName:p.displayName||''}));
+        paintProfile(p, email);
+        setTimeout(() => paintProfile(p, email), 1500);
+      }
+    }catch(e){ console.error('Profile not loaded', e); }
+    loadBranches();
   });
 </script>
 
