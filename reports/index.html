@@ -165,6 +165,92 @@ tbody td{padding:12px 16px;font-size:15px;color:var(--text);vertical-align:middl
 }
 @media print{.pagination,.pen-col-action{display:none!important}}
 </style>
+<!-- COMPANIES: Ecolife Pest Control, Pestguard Fumigators, Pest Hunters Fumigation Services. Records with no company belong to Ecolife. -->
+<style>
+.co-switch{padding:12px 16px 14px;border-bottom:1px solid var(--green-border,rgba(0,230,118,.18))}
+.co-switch[hidden]{display:none}
+.co-switch label{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--gray,#6B8F71);margin-bottom:6px;font-weight:600}
+.co-switch select{width:100%;padding:9px 10px;background:var(--bg-input,#0F1A0F);color:var(--white,#E8F5E9);border:1px solid var(--green-border-strong,rgba(0,230,118,.35));border-radius:8px;font:600 13px 'Inter',sans-serif;outline:none}
+.co-switch .co-note{margin-top:6px;font-size:11px;color:var(--text-dim,#8BAD8F);line-height:1.35}
+.co-chip{display:inline-block;padding:2px 8px;border-radius:20px;font:600 10.5px/1.5 'Inter',sans-serif;letter-spacing:.03em;white-space:nowrap;border:1px solid transparent;vertical-align:middle}
+.co-chip.co-ecolife{background:rgba(0,230,118,.12);color:#00E676;border-color:rgba(0,230,118,.35)}
+.co-chip.co-pestguard{background:rgba(41,182,246,.12);color:#4FC3F7;border-color:rgba(41,182,246,.35)}
+.co-chip.co-pesthunters{background:rgba(255,167,38,.12);color:#FFB74D;border-color:rgba(255,167,38,.35)}
+.co-chip.co-shared{background:rgba(160,160,160,.12);color:#B0BEC5;border-color:rgba(160,160,160,.35)}
+.co-panel{background:var(--bg-card,#0C160C);border:1px solid var(--green-border,rgba(0,230,118,.18));border-radius:12px;padding:16px 18px;margin:0 0 20px}
+.co-panel h3{margin:0 0 4px;font:700 15px 'Montserrat','Inter',sans-serif;color:var(--white,#E8F5E9)}
+.co-panel p.co-sub{margin:0 0 12px;font-size:12px;color:var(--text-dim,#8BAD8F)}
+.co-tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.co-table{width:100%;border-collapse:collapse;font-size:13px;min-width:560px}
+.co-table th{text-align:left;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--gray,#6B8F71);padding:8px 10px;border-bottom:1px solid var(--green-border,rgba(0,230,118,.18));white-space:nowrap}
+.co-table td{padding:10px;border-bottom:1px solid rgba(0,230,118,.08);color:var(--text,#C8E6C9);white-space:nowrap}
+.co-table td.n,.co-table th.n{text-align:right}
+.co-table tr.tot td{font-weight:700;color:var(--white,#E8F5E9);border-top:1px solid var(--green-border-strong,rgba(0,230,118,.35));border-bottom:0}
+@media print{.co-switch{display:none}}
+</style>
+<script>
+window.__CO=(function(){
+  var LIST=[{id:'ecolife',name:'Ecolife Pest Control',short:'Ecolife'},{id:'pestguard',name:'Pestguard Fumigators',short:'Pestguard'},{id:'pesthunters',name:'Pest Hunters Fumigation Services',short:'Pest Hunters'}];
+  var KEY='ecolife_company', SCOPED=['bookings','technicians','joblosses','productsales','expenses','expenselog'], ADMIN='ecolifepestguard@gmail.com';
+  var isAdmin=false;
+  function valid(v){return v==='all'||LIST.some(function(c){return c.id===v;});}
+  function cur(){var v=null;try{v=localStorage.getItem(KEY);}catch(e){}return valid(v)?v:'ecolife';}
+  function setCur(v){try{localStorage.setItem(KEY,v);}catch(e){}location.reload();}
+  function coOf(r){var c=r&&r.company;if(c==='shared')return 'shared';return LIST.some(function(x){return x.id===c;})?c:'ecolife';}
+  function find(id){for(var i=0;i<LIST.length;i++)if(LIST[i].id===id)return LIST[i];return null;}
+  function nameOf(id){if(id==='shared')return 'Shared';var c=find(id);return c?c.name:'Ecolife Pest Control';}
+  function shortOf(id){if(id==='shared')return 'Shared';var c=find(id);return c?c.short:'Ecolife';}
+  function chip(id){id=id||'ecolife';return '<span class="co-chip co-'+id+'">'+shortOf(id)+'</span>';}
+  function collName(q){try{if(q&&typeof q.path==='string')return q.path.split('/')[0];if(q&&q._query&&q._query.path)return q._query.path.canonicalString().split('/')[0];}catch(e){}return '';}
+  function wrap(s,docs){return {docs:docs,size:docs.length,empty:!docs.length,metadata:s.metadata,forEach:function(f){docs.forEach(f);}};}
+  function scope(q,s,auth){
+    try{
+      var u=auth&&auth.currentUser;if(!u||u.email!==ADMIN)return s;
+      var c=cur();if(c==='all')return s;
+      if(SCOPED.indexOf(collName(q))<0)return s;
+      return wrap(s,s.docs.filter(function(d){return coOf(d.data())===c;}));
+    }catch(e){console.error(e);return s;}
+  }
+  function fk(v){return Math.round(parseFloat(v)||0).toLocaleString('en-KE');}
+  function perf(bookings,techs){
+    return LIST.map(function(c){
+      var b=bookings.filter(function(x){return coOf(x)===c.id;});
+      var done=b.filter(function(x){return x.status==='Completed'||x.status==='Paid'||x.status==='Resolved';}).length;
+      var pend=b.filter(function(x){return x.status==='Pending'||x.status==='Assigned';}).length;
+      var sales=b.reduce(function(t,x){return t+(parseFloat(x.amountCharged)||0);},0);
+      var paid=b.reduce(function(t,x){return t+(parseFloat(x.amountPaid)||0);},0);
+      var nt=techs?techs.filter(function(t){return coOf(t)===c.id;}).length:0;
+      return [c.id,b.length,done,pend,sales,paid,sales-paid,nt];
+    });
+  }
+  var PERF_HEADS=['Company','Bookings','Completed','Pending','Sales (KES)','Collected (KES)','Balance (KES)','Technicians'];
+  function panel(el,title,sub,heads,rows){
+    if(!el)return;
+    if(!rows){el.innerHTML='';return;}
+    var tot=heads.map(function(h,i){return i===0?null:rows.reduce(function(t,r){return t+(parseFloat(r[i])||0);},0);});
+    var h='<div class="co-panel"><h3>'+title+'</h3><p class="co-sub">'+sub+'</p><div class="co-tablewrap"><table class="co-table"><thead><tr>'+heads.map(function(x,i){return '<th class="'+(i?'n':'')+'">'+x+'</th>';}).join('')+'</tr></thead><tbody>';
+    rows.forEach(function(r){h+='<tr><td>'+chip(r[0])+' '+nameOf(r[0])+'</td>'+r.slice(1).map(function(v){return '<td class="n">'+(typeof v==='number'?fk(v):v)+'</td>';}).join('')+'</tr>';});
+    h+='<tr class="tot"><td>All companies</td>'+tot.slice(1).map(function(v){return '<td class="n">'+fk(v)+'</td>';}).join('')+'</tr></tbody></table></div></div>';
+    el.innerHTML=h;
+  }
+  function mount(){
+    if(document.getElementById('coSwitch'))return;
+    var b=document.querySelector('.sidebar-brand');if(!b)return;
+    var d=document.createElement('div');d.className='co-switch';d.id='coSwitch';d.hidden=!isAdmin;
+    var c=cur();
+    d.innerHTML='<label for="coSelect">Company</label><select id="coSelect">'+LIST.map(function(x){return '<option value="'+x.id+'"'+(c===x.id?' selected':'')+'>'+x.name+'</option>';}).join('')+'<option value="all"'+(c==='all'?' selected':'')+'>All companies</option></select><div class="co-note">'+(c==='all'?'Consolidated view. Figures combine all three companies.':'Showing '+nameOf(c)+' only.')+'</div>';
+    b.parentNode.insertBefore(d,b.nextSibling);
+    d.querySelector('select').addEventListener('change',function(){setCur(this.value);});
+  }
+  function setAdmin(v){
+    isAdmin=!!v;var d=document.getElementById('coSwitch');if(d)d.hidden=!isAdmin;
+    var t=document.querySelector('.topbar .page-title');
+    if(t&&isAdmin&&!document.getElementById('coTop')){var c=cur(),sp=document.createElement('span');sp.id='coTop';sp.style.marginLeft='10px';sp.innerHTML=c==='all'?'<span class="co-chip co-shared">All companies</span>':chip(c);t.appendChild(sp);}
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
+  return {perf:perf,PERF_HEADS:PERF_HEADS,panel:panel,fk:fk,LIST:LIST,cur:cur,coOf:coOf,nameOf:nameOf,shortOf:shortOf,chip:chip,scope:scope,setAdmin:setAdmin,setCur:setCur,mount:mount,all:function(){return cur()==='all';}};
+})();
+</script>
 </head>
 <body>
 
@@ -319,6 +405,7 @@ tbody td{padding:12px 16px;font-size:15px;color:var(--text);vertical-align:middl
       </div>
     </div>
 
+    <div id="coPanel"></div>
     <div class="summary-grid">
       <div class="sum-card"><div class="sum-label">Total Bookings</div><div class="sum-value" id="sumTotal">0</div><div class="sum-sub" id="sumPeriodLabel">All time</div></div>
       <div class="sum-card"><div class="sum-label">Total Sales (KES)</div><div class="sum-value" id="sumSales">0</div><div class="sum-sub">Amount charged</div></div>
@@ -446,7 +533,7 @@ tbody td{padding:12px 16px;font-size:15px;color:var(--text);vertical-align:middl
 <script type="module">
   import { initializeApp }    from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
   import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
-  import { getFirestore, collection, getDocs, doc, updateDoc, serverTimestamp, getDoc }    from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
+  import { getFirestore, collection, getDocs as _getDocs, doc, updateDoc, serverTimestamp, getDoc }    from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyBxi76PxDat-G5bjcUQ2MmPe0mGcTE-izs",
@@ -461,6 +548,8 @@ tbody td{padding:12px 16px;font-size:15px;color:var(--text);vertical-align:middl
   const app  = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const db   = getFirestore(app);
+  const getDocs = (q) => _getDocs(q).then(s => window.__CO.scope(q, s, auth));
+  auth.onAuthStateChanged(u => window.__CO.setAdmin(!!u && u.email === 'ecolifepestguard@gmail.com'));
 
   let allBookings = [];
 
@@ -556,6 +645,11 @@ tbody td{padding:12px 16px;font-size:15px;color:var(--text);vertical-align:middl
     });
 
     penFilter = { branch, tech, from, to, status: document.getElementById('filterPenStatus').value };
+    try{
+      if(window.__CO.all()) window.__CO.panel(document.getElementById('coPanel'),'Company performance','Each company on its own line, then combined. Uses the filters above.',window.__CO.PERF_HEADS,window.__CO.perf(filtered, allTechs));
+      else window.__CO.panel(document.getElementById('coPanel'),'','',[],null);
+      document.title = 'Ecolife System | Reports | ' + (window.__CO.all() ? 'All companies' : window.__CO.nameOf(window.__CO.cur()));
+    }catch(e){ console.error(e); }
     renderSummary(filtered);
     renderTechReport(filtered);
     renderBranchReport(filtered);
@@ -970,7 +1064,7 @@ tbody td{padding:12px 16px;font-size:15px;color:var(--text);vertical-align:middl
 
 
 <script>
-(function(){var f=document.querySelector('.sidebar-footer');if(f&&!f.querySelector('.ver-tag')){var d=document.createElement('div');d.className='ver-tag';d.textContent='Ecolife System v1.5.0';d.style.cssText='margin-top:10px;text-align:center;font-size:10px;letter-spacing:.08em;color:#3D5E42';f.appendChild(d);}})();
+(function(){var f=document.querySelector('.sidebar-footer');if(f&&!f.querySelector('.ver-tag')){var d=document.createElement('div');d.className='ver-tag';d.textContent='Ecolife System v1.6.0';d.style.cssText='margin-top:10px;text-align:center;font-size:10px;letter-spacing:.08em;color:#3D5E42';f.appendChild(d);}})();
 </script>
 <!-- POLISH: smoother loading (display only, no data logic) -->
 <style>
