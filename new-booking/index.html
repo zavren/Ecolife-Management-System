@@ -598,12 +598,19 @@ window.__CO=(function(){
     const co  = document.getElementById('company').value;
     const keep = sel.value;
     while(sel.options.length > 1) sel.remove(1);
-    allTechs.filter(t => !co || window.__CO.coOf(t) === co).forEach(t => {
+    const add = (parent, t, tag) => {
       const opt = document.createElement('option');
       opt.value = t.name;
-      opt.textContent = t.name + (t.branch ? ' (' + t.branch + ')' : '');
-      sel.appendChild(opt);
-    });
+      opt.textContent = t.name + (t.branch ? ' (' + t.branch + ')' : '') + (tag ? ' - ' + window.__CO.shortOf(window.__CO.coOf(t)) : '');
+      parent.appendChild(opt);
+    };
+    const mine   = allTechs.filter(t => co && window.__CO.coOf(t) === co);
+    const others = allTechs.filter(t => !co || window.__CO.coOf(t) !== co);
+    if(!co){ others.forEach(t => add(sel, t, true)); }
+    else{
+      if(mine.length){ const g = document.createElement('optgroup'); g.label = window.__CO.nameOf(co); mine.forEach(t => add(g, t, false)); sel.appendChild(g); }
+      if(others.length){ const g = document.createElement('optgroup'); g.label = mine.length ? 'Other companies' : 'Technicians (none tagged to ' + window.__CO.shortOf(co) + ' yet)'; others.forEach(t => add(g, t, true)); sel.appendChild(g); }
+    }
     if(keep && Array.from(sel.options).some(o => o.value === keep)) sel.value = keep;
   }
   document.getElementById('company').addEventListener('change', renderTechOptions);
