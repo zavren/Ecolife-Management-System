@@ -390,7 +390,7 @@ window.__CO=(function(){
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
   import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
-  import { getFirestore, collection, getDocs as _getDocs, addDoc, deleteDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
+  import { getFirestore, collection, getDocs as _getDocs, addDoc, deleteDoc, updateDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyBxi76PxDat-G5bjcUQ2MmPe0mGcTE-izs",
@@ -481,6 +481,9 @@ window.__CO=(function(){
           <div><div class="tech-stat-label">KES</div><div class="tech-stat-val">${fKES(sales)}</div></div>
         </div>
         <div class="tech-card-footer">
+          <select onchange="setTechCompany('${t.id}',this.value)" title="Company" style="flex:1;padding:8px;background:var(--bg-input,#0F1A0F);color:var(--white);border:1px solid var(--green-border-strong);border-radius:7px;font:600 12px 'Montserrat',sans-serif">
+            ${window.__CO.LIST.map(c => `<option value="${c.id}"${window.__CO.coOf(t)===c.id?' selected':''}>${c.name}</option>`).join('')}
+          </select>
           <button class="btn-remove" onclick="removeTech('${t.id}','${esc(t.name||'')}')" >Remove</button>
         </div>
       </div>`;
@@ -542,6 +545,15 @@ showToast(name+' added successfully.','success');
       document.querySelector('.btn-text').textContent='Add Technician';
     }
   });
+
+  window.setTechCompany = async function(id,company){
+    try{
+      await updateDoc(doc(db,'technicians',id),{ company });
+      await loadTechs();
+      renderTechs();
+      showToast('Company updated.','success');
+    } catch(e){ console.error(e); showToast('Failed to update company.','error'); }
+  };
 
   window.removeTech = async function(id,name){
     if(!confirm('Remove '+name+' from the system? Their booking history will remain.')) return;
