@@ -36,7 +36,7 @@ function bad(m){document.getElementById('top').style.background='#b3261e';sub.te
   if(!s.exists()||s.data().valid===false){bad('We could not find a booking for this code. Please contact the company that issued the receipt.');return;}
   const d=s.data();document.getElementById('top').style.background=COL[d.company]||COL.ecolife;
   document.querySelector('.top h1').textContent=d.companyName||'Booking verification';sub.textContent='Booking verification';
-  const rows=[['Client',d.clientFirstName],['Service',d.service],['Service date',fd(d.serviceDate)+(d.serviceTime?' at '+ft(d.serviceTime):'')],['Payment status',d.paymentStatus]].filter(r=>r[1]);
+  const rows=[['Client',d.clientFirstName],['Service',d.service],['Service date',fd(d.serviceDate)+(d.serviceTime?' at '+ft(d.serviceTime):'')],['Status',d.status||d.paymentStatus]].filter(r=>r[1]);
   body.innerHTML='<span class="state ok">Valid booking confirmation</span><p class="no">'+esc(d.receiptNo)+'</p>'+rows.map(r=>'<div class="row"><span>'+r[0]+'</span><span>'+esc(r[1])+'</span></div>').join('')+'<div class="note">This confirms that a booking was made. It is a booking confirmation, not proof of payment.</div>';
  }catch(e){bad('Verification is unavailable right now. Please try again shortly.');}
 })();
