@@ -1,1 +1,43 @@
-
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Verify booking</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Montserrat:wght@800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#f2f6f3;font-family:'Inter',sans-serif;color:#1b2a20;display:flex;align-items:center;justify-content:center;padding:16px}
+.card{width:100%;max-width:440px;background:#fff;border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.08);overflow:hidden}
+.top{padding:22px 22px 18px;color:#fff;background:#009650}
+.top h1{margin:0;font:800 18px 'Montserrat',sans-serif}.top p{margin:4px 0 0;font-size:13px;opacity:.9}
+.body{padding:20px 22px 24px}
+.state{display:inline-block;padding:6px 12px;border-radius:20px;font-weight:600;font-size:13px;margin-bottom:14px}
+.ok{background:#e6f6ec;color:#0a7a40}.bad{background:#fdeaea;color:#b3261e}
+.no{font:800 22px 'Montserrat',sans-serif;margin:0 0 14px;word-break:break-all}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #edf1ee;font-size:14px}
+.row span:first-child{color:#6b7c70}.row span:last-child{font-weight:600;text-align:right}
+.note{margin-top:16px;padding:12px;border-radius:10px;background:#fff8e1;color:#7a5200;font-size:12.5px;line-height:1.5}
+</style></head><body>
+<div class="card"><div class="top" id="top"><h1>Booking verification</h1><p id="sub">Checking...</p></div><div class="body" id="body">Please wait...</div></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyBxi76PxDat-G5bjcUQ2MmPe0mGcTE-izs",authDomain:"ecolife-system-ff2d6.firebaseapp.com",projectId:"ecolife-system-ff2d6",appId:"1:421807560122:web:877a49223b03ba4a477983"});
+const db=getFirestore(app);
+const COL={ecolife:'#009650',pestguard:'#0277BD',pesthunters:'#E67E00'};
+const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fd=s=>{if(!s)return '';const d=new Date(s+'T00:00:00');return isNaN(d)?s:d.getDate()+' '+M[d.getMonth()]+' '+d.getFullYear();};
+const ft=s=>{const m=/^(\d{1,2}):(\d{2})/.exec(s||'');if(!m)return s||'';let h=+m[1];const a=h>=12?'PM':'AM';h=h%12||12;return h+':'+m[2]+' '+a;};
+const t=new URLSearchParams(location.search).get('t');
+const body=document.getElementById('body'),sub=document.getElementById('sub');
+function bad(m){document.getElementById('top').style.background='#b3261e';sub.textContent='Not verified';body.innerHTML='<span class="state bad">Not found</span><p style="font-size:14px;line-height:1.6;margin:0">'+m+'</p>';}
+(async()=>{
+ if(!t||!/^[a-z0-9]{10,40}$/.test(t)){bad('This verification link is not valid.');return;}
+ try{
+  const s=await getDoc(doc(db,'receiptVerify',t));
+  if(!s.exists()||s.data().valid===false){bad('We could not find a booking for this code. Please contact the company that issued the receipt.');return;}
+  const d=s.data();document.getElementById('top').style.background=COL[d.company]||COL.ecolife;
+  document.querySelector('.top h1').textContent=d.companyName||'Booking verification';sub.textContent='Booking verification';
+  const rows=[['Client',d.clientFirstName],['Service',d.service],['Service date',fd(d.serviceDate)+(d.serviceTime?' at '+ft(d.serviceTime):'')],['Payment status',d.paymentStatus]].filter(r=>r[1]);
+  body.innerHTML='<span class="state ok">Valid booking confirmation</span><p class="no">'+esc(d.receiptNo)+'</p>'+rows.map(r=>'<div class="row"><span>'+r[0]+'</span><span>'+esc(r[1])+'</span></div>').join('')+'<div class="note">This confirms that a booking was made. It is a booking confirmation, not proof of payment.</div>';
+ }catch(e){bad('Verification is unavailable right now. Please try again shortly.');}
+})();
+</script></body></html>
