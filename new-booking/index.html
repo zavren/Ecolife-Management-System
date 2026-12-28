@@ -945,7 +945,7 @@ tr.sk-row td,.sk-row.state-row{color:transparent!important;-webkit-text-fill-col
     LOGO=new Promise(function(res){
       var im=new Image();im.crossOrigin='anonymous';
       var t=setTimeout(function(){res(null);},6000);
-      im.onload=function(){clearTimeout(t);try{var c=document.createElement('canvas');c.width=c.height=240;var x=c.getContext('2d');x.beginPath();x.arc(120,120,120,0,6.2832);x.closePath();x.clip();x.fillStyle='#fff';x.fillRect(0,0,240,240);x.drawImage(im,6,6,228,228);res(c.toDataURL('image/png'));}catch(e){res(null);}};
+      im.onload=function(){clearTimeout(t);try{var c=document.createElement('canvas');c.width=c.height=240;var x=c.getContext('2d');x.drawImage(im,0,0,240,240);res(c.toDataURL('image/png'));}catch(e){res(null);}};
       im.onerror=function(){clearTimeout(t);res(null);};
       im.src=LOGO_URL;
     });
@@ -1007,7 +1007,7 @@ tr.sk-row td,.sk-row.state-row{color:transparent!important;-webkit-text-fill-col
     /* header */
     fill(br.main);d.rect(0,0,W,46,'F');fill(br.dark);d.rect(0,46,W,2.2,'F');
     var lx=M,ly=9,ls=24;
-    fill([255,255,255]);d.circle(lx+ls/2,ly+ls/2,ls/2+1.2,'F');
+    fill([255,255,255]);d.roundedRect(lx-1.2,ly-1.2,ls+2.4,ls+2.4,2.2,2.2,'F');
     if(lg){try{d.addImage(lg,'PNG',lx,ly,ls,ls);}catch(e){lg=null;}}
     if(!lg){txt(br.main);d.setFont('helvetica','bold');d.setFontSize(15);d.text(br.pre,lx+ls/2,ly+ls/2+2,{align:'center'});}
     txt([255,255,255]);d.setFont('helvetica','bold');d.setFontSize(17);
@@ -1079,7 +1079,11 @@ tr.sk-row td,.sk-row.state-row{color:transparent!important;-webkit-text-fill-col
     return {blob:blob,name:'Booking-Receipt-'+b.receiptNo+'.pdf'};
   }
   function waText(b){var id=coId(b),n=(COCACHE[id]&&COCACHE[id].name)||BRAND[id].name;
-    return 'Hello '+(String(b.clientName||'').trim().split(/\s+/)[0]||'')+', thank you for booking with '+n+'. Your booking confirmation receipt '+b.receiptNo+' for '+(b.serviceRequired||'your service')+' on '+fDate(b.serviceDate)+(b.serviceTime?' at '+fTime(b.serviceTime):'')+' is attached. Payment status: '+payStatus(b)+'. Note: this is a booking confirmation, not proof of payment. Verify: '+verifyUrl(b);}
+    var when=fDate(b.serviceDate)+(b.serviceTime?' at '+fTime(b.serviceTime):'');
+    return 'Hello '+(String(b.clientName||'').trim().split(/\s+/)[0]||'')+', thank you for booking with '+n+'. Your booking confirmation receipt *'+b.receiptNo+'* for '+(b.serviceRequired||'your service')+' on *'+when+'* is attached.\n\n'
+      +'Payment status: *'+payStatus(b)+'*\n\n'
+      +'*Note:* this is a booking confirmation, not proof of payment.\n\n'
+      +'*Verify:* '+verifyUrl(b);}
 
   function dl(blob,name){var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},4000);}
   async function download(b){var r=await make(b);dl(r.blob,r.name);await log(b,'downloaded');}
