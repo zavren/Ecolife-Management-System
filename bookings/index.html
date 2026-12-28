@@ -1164,7 +1164,7 @@ tr.sk-row td,.sk-row.state-row{color:transparent!important;-webkit-text-fill-col
   function fTime(s){if(!s)return '';var m=/^(\d{1,2}):(\d{2})/.exec(s);if(!m)return String(s);var h=+m[1],ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+m[2]+' '+ap;}
   function created(b){var c=b.createdAt;if(c&&c.toDate)return c.toDate();if(c instanceof Date)return c;if(c&&c.seconds)return new Date(c.seconds*1000);return new Date();}
   function payStatus(b){var ch=num(b.amountCharged),pd=num(b.amountPaid);if(pd<=0)return 'Pending';if(ch>0&&pd>=ch)return 'Paid';if(ch<=0)return 'Paid';return 'Deposit Paid';}
-  function waPhone(p){var d=String(p||'').replace(/\D/g,'');if(!d)return '';if(d.indexOf('254')===0)return d;if(d.charAt(0)==='0')return '254'+d.slice(1);if(d.length===9)return '254'+d;return d;}
+  function waPhone(p){var d=String(p||'').replace(/\D/g,'');if(!d)return '';if(d.indexOf('2540')===0)return '254'+d.slice(4);if(d.indexOf('254')===0)return d;if(d.charAt(0)==='0')return '254'+d.slice(1);if(d.length===9)return '254'+d;return d;}
   function toast(m,t){if(typeof window.showToast==='function')window.showToast(m,t||'success');else alert(m);}
   function by(){try{return CTX.auth.currentUser.email||'';}catch(e){return '';}}
 
@@ -1182,7 +1182,7 @@ tr.sk-row td,.sk-row.state-row{color:transparent!important;-webkit-text-fill-col
     LOGO=new Promise(function(res){
       var im=new Image();im.crossOrigin='anonymous';
       var t=setTimeout(function(){res(null);},6000);
-      im.onload=function(){clearTimeout(t);try{var c=document.createElement('canvas');c.width=c.height=240;var x=c.getContext('2d');x.drawImage(im,0,0,240,240);res(c.toDataURL('image/png'));}catch(e){res(null);}};
+      im.onload=function(){clearTimeout(t);try{var c=document.createElement('canvas');c.width=c.height=240;var x=c.getContext('2d');x.beginPath();x.arc(120,120,120,0,6.2832);x.closePath();x.clip();x.fillStyle='#fff';x.fillRect(0,0,240,240);x.drawImage(im,6,6,228,228);res(c.toDataURL('image/png'));}catch(e){res(null);}};
       im.onerror=function(){clearTimeout(t);res(null);};
       im.src=LOGO_URL;
     });
@@ -1321,16 +1321,15 @@ tr.sk-row td,.sk-row.state-row{color:transparent!important;-webkit-text-fill-col
   function dl(blob,name){var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},4000);}
   async function download(b){var r=await make(b);dl(r.blob,r.name);await log(b,'downloaded');}
   async function share(b,resend){
-    var r=await make(b),file=new File([r.blob],r.name,{type:'application/pdf'}),text=waText(b),type=resend?'resent':'shared';
-    if(navigator.canShare&&navigator.canShare({files:[file]})){
-      try{await navigator.share({files:[file],text:text,title:'Booking Receipt '+b.receiptNo});await log(b,type,{via:'share-sheet'});return;}
-      catch(e){if(e&&e.name==='AbortError')return;}
-    }
+    var type=resend?'resent':'shared',w=null;
+    try{w=window.open('','_blank');}catch(e){}
+    var r;
+    try{r=await make(b);}catch(e){if(w)w.close();throw e;}
     dl(r.blob,r.name);
-    var p=waPhone(b.clientPhone);
-    window.open('https://wa.me/'+p+'?text='+encodeURIComponent(text),'_blank');
+    var url='https://wa.me/'+waPhone(b.clientPhone)+'?text='+encodeURIComponent(waText(b));
+    setTimeout(function(){if(w&&!w.closed)w.location.href=url;else location.href=url;},700);
     await log(b,type,{via:'wa.me'});
-    toast('PDF downloaded. Attach it in the WhatsApp chat that opened.','success');
+    toast('PDF downloaded. Attach it in the WhatsApp chat.','success');
   }
   async function print(b){
     var r=await make(b),u=URL.createObjectURL(r.blob),f=document.createElement('iframe');
