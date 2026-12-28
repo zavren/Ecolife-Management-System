@@ -213,6 +213,7 @@ tbody td{padding:13px 16px;font-size:15px;color:var(--text);vertical-align:middl
 .co-chip.co-pestguard{background:rgba(41,182,246,.12);color:#4FC3F7;border-color:rgba(41,182,246,.35)}
 .co-chip.co-pesthunters{background:rgba(255,167,38,.12);color:#FFB74D;border-color:rgba(255,167,38,.35)}
 .co-chip.co-shared{background:rgba(160,160,160,.12);color:#B0BEC5;border-color:rgba(160,160,160,.35)}
+@media(max-width:768px){.topbar{padding-left:12px!important;padding-right:12px!important;gap:8px}.topbar-left{min-width:0;flex:1 1 auto;gap:8px!important}.topbar .page-title{display:flex!important;flex-direction:column;align-items:flex-start;gap:3px;line-height:1.15;font-size:15px!important;min-width:0}.topbar .page-title #coTop{margin:0!important;line-height:1}.topbar .page-title .co-chip{font-size:9.5px;padding:1px 7px}.topbar-right{flex:0 0 auto;gap:6px!important;max-width:46%}.topbar-right select{max-width:100%;font-size:13px!important;padding:6px 8px!important}td .co-chip,.co-tablewrap .co-chip{font-size:9.5px;padding:1px 6px}}
 .co-panel{background:var(--bg-card,#0C160C);border:1px solid var(--green-border,rgba(0,230,118,.18));border-radius:12px;padding:16px 18px;margin:0 0 20px}
 .co-panel h3{margin:0 0 4px;font:700 15px 'Montserrat','Inter',sans-serif;color:var(--white,#E8F5E9)}
 .co-panel p.co-sub{margin:0 0 12px;font-size:12px;color:var(--text-dim,#8BAD8F)}
@@ -336,6 +337,7 @@ window.__CO=(function(){
       </div>
       <div class="loss-note" id="lossNote"></div>
     </div>
+    <div id="rcHost" style="padding:0 20px"></div>
     <div class="modal-footer">
       <button class="btn-modal-close" id="modalCloseBtn">Close</button>
       <button class="btn-delete" id="deleteBtn">Delete</button>
@@ -527,7 +529,7 @@ window.__CO=(function(){
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-app.js";
   import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-auth.js";
-  import { getFirestore, collection, getDocs as _getDocs, doc, updateDoc, deleteDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
+  import { getFirestore, collection, getDocs as _getDocs, doc, updateDoc, deleteDoc, setDoc, serverTimestamp, getDoc, addDoc, runTransaction } from "https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyBxi76PxDat-G5bjcUQ2MmPe0mGcTE-izs",
@@ -550,6 +552,8 @@ window.__CO=(function(){
   let filtered      = [];
   let currentPage   = 1;
   let activeBooking = null;
+  window.__RC.init({db,auth,fs:{doc,getDoc,setDoc,addDoc,collection,getDocs:_getDocs,runTransaction,serverTimestamp}});
+  window.__RC.mountBar(document.getElementById('rcHost'),()=>activeBooking);
 
   const ADMIN_EMAIL     = 'ecolifepestguard@gmail.com';
   const PENALTY_RATE    = 30; // percent of total quote
@@ -742,6 +746,7 @@ window.__CO=(function(){
       <div class="detail-item"><div class="detail-label">Technician</div><div class="detail-value">${esc(b.technicianAssigned||'Unassigned')}</div></div>
       <div class="detail-item"><div class="detail-label">Service Required</div><div class="detail-value">${esc(b.serviceRequired||'--')}</div></div>
       <div class="detail-item"><div class="detail-label">Pest Targeted</div><div class="detail-value">${esc(b.pestTargeted||'--')}</div></div>
+      <div class="detail-item"><div class="detail-label">Property Type</div><div class="detail-value">${esc(b.propertyType||'--')}</div></div>
       <div class="detail-item"><div class="detail-label">Property Size</div><div class="detail-value">${esc(b.propertySize||'--')}</div></div>
       <div class="detail-item"><div class="detail-label">Service Date</div><div class="detail-value">${fDate(b.serviceDate)}</div></div>
       <div class="detail-item"><div class="detail-label">Booking Date</div><div class="detail-value">${fDate(b.bookingDate)}</div></div>
@@ -753,6 +758,7 @@ window.__CO=(function(){
       ${lossDetail(b)}
       <div class="detail-item detail-full"><div class="detail-label">Notes</div><div class="detail-value">${esc(b.notes||'No notes added.')}</div></div>
     `;
+    window.__RC.refreshBar(b);
     document.getElementById('statusUpdateSelect').value = b.status||'Pending';
     document.getElementById('lossReasonSelect').value = b.lossReason||'';
     refreshLossUI();
@@ -784,6 +790,7 @@ window.__CO=(function(){
       activeBooking.balance=newBalance;
       const idx=allBookings.findIndex(b=>b.id===activeBooking.id);
       if(idx>-1){allBookings[idx].amountPaid=newPaid;allBookings[idx].balance=newBalance;}
+      if(activeBooking.receiptNo) window.__RC.sync(activeBooking);
       applyFilters();
       showToast('Amount paid updated to KES '+newPaid.toLocaleString('en-KE')+'.','success');
       document.getElementById('modalBg').classList.remove('open');
@@ -916,6 +923,7 @@ window.__CO=(function(){
       Object.assign(b, updates);
       const idx = allBookings.findIndex(x=>x.id===b.id);
       if(idx>-1) Object.assign(allBookings[idx], updates);
+      if(b.receiptNo) window.__RC.sync(b);
       applyFilters();
       showToast(toastMsg,'success');
       document.getElementById('modalBg').classList.remove('open');
@@ -936,6 +944,7 @@ window.__CO=(function(){
     } catch(e){ showToast('Failed to delete booking.','error'); }
   });
 
+  window.showToast = (m,t)=>showToast(m,t);
   function showToast(msg,type){
     const t=document.getElementById('toast');
     t.textContent=msg;t.className='toast '+type;
@@ -1054,7 +1063,7 @@ window.__CO=(function(){
 
 
 <script>
-(function(){var f=document.querySelector('.sidebar-footer');if(f&&!f.querySelector('.ver-tag')){var d=document.createElement('div');d.className='ver-tag';d.textContent='Ecolife System v1.6.0';d.style.cssText='margin-top:10px;text-align:center;font-size:10px;letter-spacing:.08em;color:#3D5E42';f.appendChild(d);}})();
+(function(){var f=document.querySelector('.sidebar-footer');if(f&&!f.querySelector('.ver-tag')){var d=document.createElement('div');d.className='ver-tag';d.textContent='Ecolife System v1.7.0';d.style.cssText='margin-top:10px;text-align:center;font-size:10px;letter-spacing:.08em;color:#3D5E42';f.appendChild(d);}})();
 </script>
 <!-- POLISH: smoother loading (display only, no data logic) -->
 <style>
@@ -1114,5 +1123,259 @@ tr.sk-row td,.sk-row.state-row{color:transparent!important;-webkit-text-fill-col
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();
 </script>
+<!-- RECEIPTS:BEGIN -->
+<style id="rcStyle">
+.rc-bar{margin:14px 0 4px;padding:12px;border:1px solid var(--green-border,rgba(0,230,118,.18));border-radius:10px;background:rgba(0,230,118,.04)}
+.rc-bar h4{margin:0 0 4px;font:700 12px 'Montserrat','Inter',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gray,#6B8F71)}
+.rc-bar .rc-no{font:600 13px 'Inter',sans-serif;color:var(--white,#E8F5E9);margin-bottom:10px;word-break:break-all}
+.rc-btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.rc-btn{padding:10px 12px;border-radius:8px;border:1px solid var(--green-border-strong,rgba(0,230,118,.35));background:transparent;color:var(--white,#E8F5E9);font:600 13px 'Inter',sans-serif;cursor:pointer}
+.rc-btn:hover{background:rgba(0,230,118,.1)}
+.rc-btn.pri{background:#00C853;border-color:#00C853;color:#04210f}
+.rc-btn[disabled]{opacity:.55;cursor:wait}
+.rc-ov{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px}
+.rc-box{width:100%;max-width:440px;max-height:90vh;overflow:auto;background:var(--bg-card,#0C160C);border:1px solid var(--green-border-strong,rgba(0,230,118,.35));border-radius:14px;padding:20px;color:var(--white,#E8F5E9);font-family:'Inter',sans-serif}
+.rc-box h3{margin:0 0 6px;font:800 17px 'Montserrat','Inter',sans-serif}
+.rc-box p{margin:0 0 12px;font-size:13px;color:var(--text-dim,#8BAD8F);line-height:1.5}
+.rc-big{font:800 20px 'Montserrat','Inter',sans-serif;color:#00E676;margin:6px 0 14px;word-break:break-all}
+.rc-hist{list-style:none;margin:0 0 12px;padding:0}
+.rc-hist li{padding:8px 0;border-bottom:1px solid rgba(0,230,118,.1);font-size:13px;display:flex;justify-content:space-between;gap:10px}
+.rc-hist li span:last-child{color:var(--text-dim,#8BAD8F);font-size:12px;text-align:right}
+.rc-stack{display:grid;gap:8px;margin-top:10px}
+</style>
+<script>
+(function(){
+  var CTX=null, LIBS=null, LOGO=null;
+  var LOGO_URL='https://res.cloudinary.com/hztm3zo8/image/upload/c_fill,g_auto,w_240,h_240,f_png/v1782422764/FB_IMG_1781877214514_qq7dt6.jpg';
+  var BRAND={
+    ecolife:{pre:'ECO',name:'Ecolife Pest Control',main:[0,150,80],dark:[0,96,52],soft:[232,247,238]},
+    pestguard:{pre:'PGF',name:'Pestguard Fumigators',main:[2,119,189],dark:[1,76,125],soft:[231,243,252]},
+    pesthunters:{pre:'PHF',name:'Pest Hunters Fumigation Services',main:[230,126,0],dark:[168,88,0],soft:[255,244,229]}
+  };
+  var DEFAULT_CONTACT={phone:'+254 713 517 514',email:'ecolifepestguard@gmail.com',address:''};
+  var COCACHE={};
+
+  function coId(b){var c=window.__CO?window.__CO.coOf(b):(b.company||'ecolife');return BRAND[c]?c:'ecolife';}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function num(v){return parseFloat(v)||0;}
+  function kes(v){return 'KES '+num(v).toLocaleString('en-KE',{maximumFractionDigits:2});}
+  var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function fDate(s){if(!s)return '';var d=(s instanceof Date)?s:new Date(String(s).length<=10?s+'T00:00:00':s);if(isNaN(d))return String(s);return d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear();}
+  function fTime(s){if(!s)return '';var m=/^(\d{1,2}):(\d{2})/.exec(s);if(!m)return String(s);var h=+m[1],ap=h>=12?'PM':'AM';h=h%12||12;return h+':'+m[2]+' '+ap;}
+  function created(b){var c=b.createdAt;if(c&&c.toDate)return c.toDate();if(c instanceof Date)return c;if(c&&c.seconds)return new Date(c.seconds*1000);return new Date();}
+  function payStatus(b){var ch=num(b.amountCharged),pd=num(b.amountPaid);if(pd<=0)return 'Pending';if(ch>0&&pd>=ch)return 'Paid';if(ch<=0)return 'Paid';return 'Deposit Paid';}
+  function waPhone(p){var d=String(p||'').replace(/\D/g,'');if(!d)return '';if(d.indexOf('254')===0)return d;if(d.charAt(0)==='0')return '254'+d.slice(1);if(d.length===9)return '254'+d;return d;}
+  function toast(m,t){if(typeof window.showToast==='function')window.showToast(m,t||'success');else alert(m);}
+  function by(){try{return CTX.auth.currentUser.email||'';}catch(e){return '';}}
+
+  function loadScript(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){rej(new Error('Could not load '+src));};document.head.appendChild(s);});}
+  function libs(){
+    if(LIBS)return LIBS;
+    LIBS=Promise.all([
+      window.jspdf?0:loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'),
+      window.qrcode?0:loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js')
+    ]).catch(function(e){LIBS=null;throw e;});
+    return LIBS;
+  }
+  function logo(){
+    if(LOGO)return LOGO;
+    LOGO=new Promise(function(res){
+      var im=new Image();im.crossOrigin='anonymous';
+      var t=setTimeout(function(){res(null);},6000);
+      im.onload=function(){clearTimeout(t);try{var c=document.createElement('canvas');c.width=c.height=240;var x=c.getContext('2d');x.drawImage(im,0,0,240,240);res(c.toDataURL('image/png'));}catch(e){res(null);}};
+      im.onerror=function(){clearTimeout(t);res(null);};
+      im.src=LOGO_URL;
+    });
+    return LOGO;
+  }
+  async function contact(id){
+    if(COCACHE[id])return COCACHE[id];
+    var c=Object.assign({},DEFAULT_CONTACT,{name:BRAND[id].name});
+    if(id!=='ecolife'){c.phone='';c.email='';}
+    try{
+      var d=await CTX.fs.getDoc(CTX.fs.doc(CTX.db,'settings',id==='ecolife'?'company':'company_'+id));
+      if(d.exists()){var x=d.data();if(x.companyName)c.name=x.companyName;if(x.companyPhone)c.phone=x.companyPhone;if(x.companyEmail)c.email=x.companyEmail;if(x.companyAddress)c.address=x.companyAddress;}
+    }catch(e){}
+    COCACHE[id]=c;return c;
+  }
+  function rnd(n){var a=new Uint8Array(n),s='',cs='abcdefghijkmnpqrstuvwxyz23456789';(window.crypto||window.msCrypto).getRandomValues(a);for(var i=0;i<n;i++)s+=cs[a[i]%cs.length];return s;}
+
+  /* numbering: one transaction per booking, unique per company and year */
+  async function ensure(b){
+    if(b.receiptNo&&b.verifyToken)return b;
+    var f=CTX.fs,id=coId(b),yy=String(new Date().getFullYear()).slice(2);
+    var cref=f.doc(CTX.db,'counters','receipt_'+id+'_'+yy),bref=f.doc(CTX.db,'bookings',b.id);
+    var out=await f.runTransaction(CTX.db,async function(tx){
+      var bs=await tx.get(bref);
+      if(bs.exists()&&bs.data().receiptNo&&bs.data().verifyToken)return {receiptNo:bs.data().receiptNo,verifyToken:bs.data().verifyToken,fresh:false};
+      var cs=await tx.get(cref),n=(cs.exists()?num(cs.data().n):0)+1;
+      var no=BRAND[id].pre+'-'+yy+'-'+String(n).padStart(5,'0'),tk=rnd(22);
+      tx.set(cref,{n:n});
+      tx.update(bref,{receiptNo:no,verifyToken:tk,receiptCreatedAt:f.serverTimestamp()});
+      return {receiptNo:no,verifyToken:tk,fresh:true};
+    });
+    b.receiptNo=out.receiptNo;b.verifyToken=out.verifyToken;
+    if(out.fresh)await log(b,'created');
+    return b;
+  }
+  async function log(b,type,extra){
+    try{var f=CTX.fs;await f.addDoc(f.collection(CTX.db,'receipts',b.receiptNo,'events'),Object.assign({type:type,at:f.serverTimestamp(),by:by()},extra||{}));}catch(e){console.warn('receipt log',e);}
+  }
+  /* keep snapshot + public verify doc in step with the booking */
+  async function sync(b){
+    if(!b.receiptNo||!b.verifyToken)return;
+    var f=CTX.fs,id=coId(b),ps=payStatus(b);
+    try{
+      await f.setDoc(f.doc(CTX.db,'receipts',b.receiptNo),{receiptNo:b.receiptNo,bookingId:b.id,company:id,clientName:b.clientName||'',clientPhone:b.clientPhone||'',serviceRequired:b.serviceRequired||'',serviceDate:b.serviceDate||'',serviceTime:b.serviceTime||'',amountCharged:num(b.amountCharged),amountPaid:num(b.amountPaid),balance:num(b.amountCharged)-num(b.amountPaid),paymentStatus:ps,verifyToken:b.verifyToken,updatedAt:f.serverTimestamp()},{merge:true});
+      await f.setDoc(f.doc(CTX.db,'receiptVerify',b.verifyToken),{receiptNo:b.receiptNo,company:id,companyName:BRAND[id].name,clientFirstName:String(b.clientName||'').trim().split(/\s+/)[0]||'',service:b.serviceRequired||'',serviceDate:b.serviceDate||'',serviceTime:b.serviceTime||'',paymentStatus:ps,valid:true,updatedAt:f.serverTimestamp()});
+    }catch(e){console.warn('receipt sync',e);}
+  }
+
+  function verifyUrl(b){return location.origin+'/verify/?t='+b.verifyToken;}
+
+  async function buildPdf(b){
+    await libs();
+    var id=coId(b),br=BRAND[id],co=await contact(id),lg=await logo();
+    var J=window.jspdf.jsPDF,d=new J({unit:'mm',format:'a4'}),W=210,M=14,CW=W-2*M;
+    var ps=payStatus(b),charged=num(b.amountCharged),paid=num(b.amountPaid),bal=charged-paid;
+    function fill(c){d.setFillColor(c[0],c[1],c[2]);}
+    function txt(c){d.setTextColor(c[0],c[1],c[2]);}
+    function line(c){d.setDrawColor(c[0],c[1],c[2]);}
+    /* header */
+    fill(br.main);d.rect(0,0,W,46,'F');fill(br.dark);d.rect(0,46,W,2.2,'F');
+    var lx=M,ly=9,ls=24;
+    fill([255,255,255]);d.circle(lx+ls/2,ly+ls/2,ls/2+1.2,'F');
+    if(lg){try{d.addImage(lg,'PNG',lx,ly,ls,ls);}catch(e){lg=null;}}
+    if(!lg){txt(br.main);d.setFont('helvetica','bold');d.setFontSize(15);d.text(br.pre,lx+ls/2,ly+ls/2+2,{align:'center'});}
+    txt([255,255,255]);d.setFont('helvetica','bold');d.setFontSize(17);
+    var nm=d.splitTextToSize(co.name||br.name,CW-ls-60);d.text(nm,lx+ls+6,ly+8);
+    d.setFont('helvetica','normal');d.setFontSize(9.5);d.text('Professional pest control and fumigation',lx+ls+6,ly+8+nm.length*7);
+    d.setFont('helvetica','bold');d.setFontSize(9);d.text('BOOKING CONFIRMATION',W-M,ly+5,{align:'right'});d.text('RECEIPT',W-M,ly+10,{align:'right'});
+    /* reference band */
+    var y=56;fill(br.soft);d.roundedRect(M,y,CW,26,3,3,'F');
+    txt(br.dark);d.setFont('helvetica','normal');d.setFontSize(8.5);d.text('RECEIPT NUMBER',M+6,y+7);
+    txt(br.main);d.setFont('helvetica','bold');d.setFontSize(22);d.text(b.receiptNo||'',M+6,y+18);
+    txt([90,90,90]);d.setFont('helvetica','normal');d.setFontSize(8.5);
+    var cd=created(b);d.text('Issued: '+fDate(cd)+', '+fTime(cd.getHours()+':'+String(cd.getMinutes()).padStart(2,'0')),W-M-6,y+8,{align:'right'});
+    /* pay badge */
+    var bc=ps==='Paid'?[0,150,80]:ps==='Deposit Paid'?[230,126,0]:[198,40,40];
+    fill(bc);var bw=36;d.roundedRect(W-M-6-bw,y+12,bw,8,4,4,'F');txt([255,255,255]);d.setFont('helvetica','bold');d.setFontSize(9);d.text(ps.toUpperCase(),W-M-6-bw/2,y+17.4,{align:'center'});
+    y+=34;
+    function section(title,rows,x,w){
+      var rh=0,i,lines=[];
+      for(i=0;i<rows.length;i++){var v=d.splitTextToSize(String(rows[i][1]||'Not provided'),w-44);lines.push(v);rh+=Math.max(6.2,v.length*4.6+1.6);}
+      var h=rh+11;
+      fill([255,255,255]);line([220,225,222]);d.setLineWidth(.25);d.roundedRect(x,y,w,h,2.5,2.5,'FD');
+      fill(br.main);d.rect(x,y+3,1.4,5,'F');
+      txt(br.dark);d.setFont('helvetica','bold');d.setFontSize(9);d.text(title.toUpperCase(),x+4,y+7);
+      var yy=y+14;
+      for(i=0;i<rows.length;i++){
+        txt([120,120,120]);d.setFont('helvetica','normal');d.setFontSize(8.5);d.text(rows[i][0],x+5,yy);
+        txt([30,30,30]);d.setFont('helvetica','bold');d.setFontSize(9.5);d.text(lines[i],x+40,yy);
+        yy+=Math.max(6.2,lines[i].length*4.6+1.6);
+      }
+      return h;
+    }
+    var addr=[b.location,b.estate].filter(Boolean).join(', ');
+    var prop=[b.propertyType,b.propertySize].filter(Boolean).join(', ');
+    var h1=section('Client',[['Full name',b.clientName],['Phone',b.clientPhone],['Service location',addr]],M,CW);y+=h1+5;
+    var svc=[['Service',b.serviceRequired]];if(b.pestTargeted)svc.push(['Pest targeted',b.pestTargeted]);if(prop)svc.push(['Property',prop]);
+    svc.push(['Booked on',fDate(b.bookingDate)||fDate(cd)]);
+    svc.push(['Service date',fDate(b.serviceDate)+(b.serviceTime?' at '+fTime(b.serviceTime):'')]);
+    var h2=section('Service and schedule',svc,M,CW);y+=h2+5;
+    /* charges */
+    var h3=section('Charges',[['Total charges',kes(charged)],['Amount paid',kes(paid)],['Balance due',kes(bal<0?0:bal)],['Payment status',ps]],M,CW);y+=h3+5;
+    if(b.notes){var nl=d.splitTextToSize(b.notes,CW-12).slice(0,5);var nh=nl.length*4.6+13;fill([255,255,255]);line([220,225,222]);d.roundedRect(M,y,CW,nh,2.5,2.5,'FD');fill(br.main);d.rect(M,y+3,1.4,5,'F');txt(br.dark);d.setFont('helvetica','bold');d.setFontSize(9);d.text('ADDITIONAL NOTES',M+4,y+7);txt([40,40,40]);d.setFont('helvetica','normal');d.setFontSize(9.2);d.text(nl,M+5,y+14);y+=nh+5;}
+    /* notice + QR */
+    var ny=y+4;
+    var qr=window.qrcode(0,'M');qr.addData(verifyUrl(b));qr.make();
+    var qs=(ny+48>270)?27:34,qx=W-M-qs,qy=ny,n=qr.getModuleCount(),cs=qs/n;
+    fill([255,255,255]);line([220,225,222]);d.roundedRect(qx-3,qy-3,qs+6,qs+12,2.5,2.5,'FD');
+    fill([20,20,20]);for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(qr.isDark(r,c))d.rect(qx+c*cs,qy+r*cs,cs+.02,cs+.02,'F');
+    txt([90,90,90]);d.setFont('helvetica','bold');d.setFontSize(7.5);d.text('SCAN TO VERIFY',qx+qs/2,qy+qs+5.5,{align:'center'});
+    fill([255,248,225]);line([240,200,120]);d.roundedRect(M,ny-3,CW-qs-10,qs+12,2.5,2.5,'FD');
+    txt([120,80,0]);d.setFont('helvetica','bold');d.setFontSize(9);d.text('IMPORTANT',M+5,ny+3);
+    d.setFont('helvetica','normal');d.setFontSize(8.6);
+    d.text(d.splitTextToSize('This document is a booking confirmation receipt. It confirms that your service has been booked. It is not proof of payment. Please refer to the payment status shown above.',CW-qs-22),M+5,ny+9);
+    d.text(d.splitTextToSize('Verify this booking by scanning the code, or visit: '+verifyUrl(b).replace(/^https?:\/\//,''),CW-qs-22),M+5,ny+(qs>30?24:20));
+    /* footer */
+    fill(br.dark);d.rect(0,277,W,20,'F');
+    txt([255,255,255]);d.setFont('helvetica','bold');d.setFontSize(10);d.text(co.name||br.name,M,284);
+    d.setFont('helvetica','normal');d.setFontSize(8.6);
+    var fl=[];if(co.phone)fl.push('Customer support: '+co.phone);if(co.email)fl.push(co.email);if(co.address)fl.push(co.address);
+    if(!fl.length)fl.push('Thank you for choosing '+(co.name||br.name));
+    d.text(fl.join('   |   '),M,289.5,{maxWidth:CW});
+    d.setFontSize(7.5);d.text('Thank you for choosing us. Page 1 of 1',W-M,294.5,{align:'right'});
+    return d.output('blob');
+  }
+
+  var cache={};
+  async function make(b){
+    await ensure(b);await sync(b);
+    var blob=await buildPdf(b);
+    return {blob:blob,name:'Booking-Receipt-'+b.receiptNo+'.pdf'};
+  }
+  function waText(b){var id=coId(b),n=(COCACHE[id]&&COCACHE[id].name)||BRAND[id].name;
+    return 'Hello '+(String(b.clientName||'').trim().split(/\s+/)[0]||'')+', thank you for booking with '+n+'. Your booking confirmation receipt '+b.receiptNo+' for '+(b.serviceRequired||'your service')+' on '+fDate(b.serviceDate)+(b.serviceTime?' at '+fTime(b.serviceTime):'')+' is attached. Payment status: '+payStatus(b)+'. Note: this is a booking confirmation, not proof of payment. Verify: '+verifyUrl(b);}
+
+  function dl(blob,name){var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u);},4000);}
+  async function download(b){var r=await make(b);dl(r.blob,r.name);await log(b,'downloaded');}
+  async function share(b,resend){
+    var r=await make(b),file=new File([r.blob],r.name,{type:'application/pdf'}),text=waText(b),type=resend?'resent':'shared';
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],text:text,title:'Booking Receipt '+b.receiptNo});await log(b,type,{via:'share-sheet'});return;}
+      catch(e){if(e&&e.name==='AbortError')return;}
+    }
+    dl(r.blob,r.name);
+    var p=waPhone(b.clientPhone);
+    window.open('https://wa.me/'+p+'?text='+encodeURIComponent(text),'_blank');
+    await log(b,type,{via:'wa.me'});
+    toast('PDF downloaded. Attach it in the WhatsApp chat that opened.','success');
+  }
+  async function print(b){
+    var r=await make(b),u=URL.createObjectURL(r.blob),f=document.createElement('iframe');
+    f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';f.src=u;
+    var done=false;f.onload=function(){setTimeout(function(){try{f.contentWindow.focus();f.contentWindow.print();done=true;}catch(e){window.open(u,'_blank');}},400);};
+    document.body.appendChild(f);setTimeout(function(){if(!done)window.open(u,'_blank');},3500);
+    setTimeout(function(){f.remove();URL.revokeObjectURL(u);},120000);
+    await log(b,'printed');
+  }
+  function overlay(html){var o=document.createElement('div');o.className='rc-ov';o.innerHTML='<div class="rc-box">'+html+'</div>';o.addEventListener('click',function(e){if(e.target===o)o.remove();});document.body.appendChild(o);return o;}
+  async function history(b){
+    if(!b.receiptNo){toast('No receipt has been generated for this booking yet.','error');return;}
+    var f=CTX.fs,rows=[];
+    try{var s=await f.getDocs(f.collection(CTX.db,'receipts',b.receiptNo,'events'));s.forEach(function(x){rows.push(x.data());});}catch(e){console.warn(e);}
+    rows.sort(function(a,c){return ((c.at&&c.at.seconds)||0)-((a.at&&a.at.seconds)||0);});
+    var L={created:'Receipt created',downloaded:'Downloaded',shared:'Shared via WhatsApp',resent:'Resent via WhatsApp',printed:'Printed'};
+    var li=rows.map(function(r){var t=r.at&&r.at.toDate?r.at.toDate():null;return '<li><span>'+esc(L[r.type]||r.type)+'</span><span>'+(t?fDate(t)+' '+fTime(t.getHours()+':'+String(t.getMinutes()).padStart(2,'0')):'just now')+'<br>'+esc(r.by||'')+'</span></li>';}).join('')||'<li><span>No activity yet</span></li>';
+    var o=overlay('<h3>Receipt history</h3><div class="rc-big">'+esc(b.receiptNo)+'</div><ul class="rc-hist">'+li+'</ul><button class="rc-btn" id="rcX">Close</button>');
+    o.querySelector('#rcX').onclick=function(){o.remove();};
+  }
+  async function run(btn,fn){var t=btn.textContent;btn.disabled=true;btn.textContent='Working...';try{await fn();if(window.__RC)window.__RC.refreshBar(window.__RC._b);}catch(e){console.error(e);toast('Receipt action failed: '+(e&&e.message||'try again'),'error');}btn.disabled=false;btn.textContent=t;}
+  function buttons(getB,root){
+    var m={rcDl:download,rcWa:function(b){return share(b,false);},rcPr:print,rcRs:function(b){return share(b,true);},rcHi:history};
+    Object.keys(m).forEach(function(k){var el=root.querySelector('[data-rc="'+k+'"]');if(el)el.onclick=function(){var b=getB();window.__RC._b=b;if(b)run(el,function(){return m[k](b);});};});
+  }
+  var BTNS='<div class="rc-btns"><button class="rc-btn pri" data-rc="rcDl">Download PDF</button><button class="rc-btn" data-rc="rcWa">WhatsApp</button><button class="rc-btn" data-rc="rcPr">Print</button><button class="rc-btn" data-rc="rcRs">Resend</button><button class="rc-btn" data-rc="rcHi">History</button></div>';
+
+  window.__RC={
+    init:function(ctx){CTX=ctx;},
+    brand:BRAND,payStatus:payStatus,sync:sync,ensure:ensure,
+    mountBar:function(host,getB){ /* host: element to append the receipt bar into */
+      var d=document.createElement('div');d.className='rc-bar';d.id='rcBar';d.innerHTML='<h4>Booking confirmation receipt</h4><div class="rc-no" id="rcNo"></div>'+BTNS;host.appendChild(d);buttons(getB,d);return d;},
+    refreshBar:function(b){var e=document.getElementById('rcNo');if(!e)return;if(e)e.textContent=b&&b.receiptNo?b.receiptNo:'Number is assigned when the receipt is first generated';},
+    success:async function(b,onDone){
+      var o=overlay('<h3>Booking saved</h3><p>The booking confirmation receipt is being prepared.</p><div class="rc-big" id="rcSN">...</div><div id="rcSB">'+BTNS+'</div><div class="rc-stack"><button class="rc-btn" id="rcList">View all bookings</button><button class="rc-btn" id="rcNew">Add another booking</button></div>');
+      o.querySelector('#rcList').onclick=function(){location.href='../bookings/';};
+      o.querySelector('#rcNew').onclick=function(){location.reload();};
+      var sb=o.querySelector('#rcSB');sb.style.opacity='.5';sb.style.pointerEvents='none';
+      try{await ensure(b);await sync(b);o.querySelector('#rcSN').textContent=b.receiptNo;o.querySelector('p').textContent='Receipt ready. Download it, or send it to the client on WhatsApp.';sb.style.opacity='1';sb.style.pointerEvents='auto';buttons(function(){return b;},o);}
+      catch(e){console.error(e);o.querySelector('#rcSN').textContent='';o.querySelector('p').textContent='The booking was saved, but the receipt could not be created now. Open it from the Bookings page to generate the receipt.';sb.remove();}
+    }
+  };
+})();
+</script>
+<!-- RECEIPTS:END -->
+
 </body>
 </html>
