@@ -989,8 +989,8 @@ tr.sk-row td,.sk-row.state-row{color:transparent!important;-webkit-text-fill-col
     if(!b.receiptNo||!b.verifyToken)return;
     var f=CTX.fs,id=coId(b),ps=payStatus(b);
     try{
-      await f.setDoc(f.doc(CTX.db,'receipts',b.receiptNo),{receiptNo:b.receiptNo,bookingId:b.id,company:id,clientName:b.clientName||'',clientPhone:b.clientPhone||'',serviceRequired:b.serviceRequired||'',serviceDate:b.serviceDate||'',serviceTime:b.serviceTime||'',amountCharged:num(b.amountCharged),amountPaid:num(b.amountPaid),balance:num(b.amountCharged)-num(b.amountPaid),paymentStatus:ps,verifyToken:b.verifyToken,updatedAt:f.serverTimestamp()},{merge:true});
-      await f.setDoc(f.doc(CTX.db,'receiptVerify',b.verifyToken),{receiptNo:b.receiptNo,company:id,companyName:BRAND[id].name,clientFirstName:String(b.clientName||'').trim().split(/\s+/)[0]||'',service:b.serviceRequired||'',serviceDate:b.serviceDate||'',serviceTime:b.serviceTime||'',paymentStatus:ps,valid:true,updatedAt:f.serverTimestamp()});
+      await f.setDoc(f.doc(CTX.db,'receipts',b.receiptNo),{receiptNo:b.receiptNo,bookingId:b.id,company:id,clientName:b.clientName||'',clientPhone:b.clientPhone||'',serviceRequired:b.serviceRequired||'',serviceDate:b.serviceDate||'',serviceTime:b.serviceTime||'',amountCharged:num(b.amountCharged),amountPaid:num(b.amountPaid),balance:num(b.amountCharged)-num(b.amountPaid),paymentStatus:ps,status:b.status||'Pending',verifyToken:b.verifyToken,updatedAt:f.serverTimestamp()},{merge:true});
+      await f.setDoc(f.doc(CTX.db,'receiptVerify',b.verifyToken),{receiptNo:b.receiptNo,company:id,companyName:BRAND[id].name,clientFirstName:String(b.clientName||'').trim().split(/\s+/)[0]||'',service:b.serviceRequired||'',serviceDate:b.serviceDate||'',serviceTime:b.serviceTime||'',paymentStatus:ps,status:b.status||'Pending',valid:true,updatedAt:f.serverTimestamp()});
     }catch(e){console.warn('receipt sync',e);}
   }
 
@@ -998,7 +998,7 @@ tr.sk-row td,.sk-row.state-row{color:transparent!important;-webkit-text-fill-col
 
   async function buildPdf(b){
     await libs();
-    var id=coId(b),br=BRAND[id],co=await contact(id),lg=await logo();
+    var id=coId(b),br=BRAND[id],co=await contact(id),lg=null;
     var J=window.jspdf.jsPDF,d=new J({unit:'mm',format:'a4'}),W=210,M=14,CW=W-2*M;
     var ps=payStatus(b),charged=num(b.amountCharged),paid=num(b.amountPaid),bal=charged-paid;
     function fill(c){d.setFillColor(c[0],c[1],c[2]);}
@@ -1007,22 +1007,22 @@ tr.sk-row td,.sk-row.state-row{color:transparent!important;-webkit-text-fill-col
     /* header */
     fill(br.main);d.rect(0,0,W,46,'F');fill(br.dark);d.rect(0,46,W,2.2,'F');
     var lx=M,ly=9,ls=24;
-    fill([255,255,255]);d.roundedRect(lx-1.2,ly-1.2,ls+2.4,ls+2.4,2.2,2.2,'F');
+    fill([255,255,255]);d.circle(lx+ls/2,ly+ls/2,ls/2+1.2,'F');
     if(lg){try{d.addImage(lg,'PNG',lx,ly,ls,ls);}catch(e){lg=null;}}
-    if(!lg){txt(br.main);d.setFont('helvetica','bold');d.setFontSize(15);d.text(br.pre,lx+ls/2,ly+ls/2+2,{align:'center'});}
+    if(!lg){txt(br.main);d.setFont('helvetica','bold');d.setFontSize(16);d.text(br.pre,lx+ls/2,ly+ls/2+2.2,{align:'center'});}
     txt([255,255,255]);d.setFont('helvetica','bold');d.setFontSize(17);
     var nm=d.splitTextToSize(co.name||br.name,CW-ls-60);d.text(nm,lx+ls+6,ly+8);
     d.setFont('helvetica','normal');d.setFontSize(9.5);d.text('Professional pest control and fumigation',lx+ls+6,ly+8+nm.length*7);
     d.setFont('helvetica','bold');d.setFontSize(9);d.text('BOOKING CONFIRMATION',W-M,ly+5,{align:'right'});d.text('RECEIPT',W-M,ly+10,{align:'right'});
     /* reference band */
     var y=56;fill(br.soft);d.roundedRect(M,y,CW,26,3,3,'F');
-    txt(br.dark);d.setFont('helvetica','normal');d.setFontSize(8.5);d.text('RECEIPT NUMBER',M+6,y+7);
+    txt(br.dark);d.setFont('helvetica','normal');d.setFontSize(8.5);d.text('RECEIPT NUMBER',M+6,y+7);d.text('STATUS',W-M-6,y+8,{align:'right'});
     txt(br.main);d.setFont('helvetica','bold');d.setFontSize(22);d.text(b.receiptNo||'',M+6,y+18);
     txt([90,90,90]);d.setFont('helvetica','normal');d.setFontSize(8.5);
-    var cd=created(b);d.text('Issued: '+fDate(cd)+', '+fTime(cd.getHours()+':'+String(cd.getMinutes()).padStart(2,'0')),W-M-6,y+8,{align:'right'});
+    var cd=created(b);d.text('Issued: '+fDate(cd)+', '+fTime(cd.getHours()+':'+String(cd.getMinutes()).padStart(2,'0')),M+6,y+23.5);
     /* pay badge */
-    var bc=ps==='Paid'?[0,150,80]:ps==='Deposit Paid'?[230,126,0]:[198,40,40];
-    fill(bc);var bw=36;d.roundedRect(W-M-6-bw,y+12,bw,8,4,4,'F');txt([255,255,255]);d.setFont('helvetica','bold');d.setFontSize(9);d.text(ps.toUpperCase(),W-M-6-bw/2,y+17.4,{align:'center'});
+    var st=String(b.status||'Pending'),bc=br.main;
+    fill(bc);d.setFont('helvetica','bold');d.setFontSize(9);var bw=Math.max(30,d.getTextWidth(st.toUpperCase())+12);d.roundedRect(W-M-6-bw,y+12,bw,8,4,4,'F');txt([255,255,255]);d.text(st.toUpperCase(),W-M-6-bw/2,y+17.4,{align:'center'});
     y+=34;
     function section(title,rows,x,w){
       var rh=0,i,lines=[];
@@ -1047,7 +1047,7 @@ tr.sk-row td,.sk-row.state-row{color:transparent!important;-webkit-text-fill-col
     svc.push(['Service date',fDate(b.serviceDate)+(b.serviceTime?' at '+fTime(b.serviceTime):'')]);
     var h2=section('Service and schedule',svc,M,CW);y+=h2+5;
     /* charges */
-    var h3=section('Charges',[['Total charges',kes(charged)],['Amount paid',kes(paid)],['Balance due',kes(bal<0?0:bal)],['Payment status',ps]],M,CW);y+=h3+5;
+    var h3=section('Charges',[['Total charges',kes(charged)],['Amount paid',kes(paid)],['Balance due',kes(bal<0?0:bal)]],M,CW);y+=h3+5;
     if(b.notes){var nl=d.splitTextToSize(b.notes,CW-12).slice(0,5);var nh=nl.length*4.6+13;fill([255,255,255]);line([220,225,222]);d.roundedRect(M,y,CW,nh,2.5,2.5,'FD');fill(br.main);d.rect(M,y+3,1.4,5,'F');txt(br.dark);d.setFont('helvetica','bold');d.setFontSize(9);d.text('ADDITIONAL NOTES',M+4,y+7);txt([40,40,40]);d.setFont('helvetica','normal');d.setFontSize(9.2);d.text(nl,M+5,y+14);y+=nh+5;}
     /* notice + QR */
     var ny=y+4;
@@ -1059,7 +1059,7 @@ tr.sk-row td,.sk-row.state-row{color:transparent!important;-webkit-text-fill-col
     fill([255,248,225]);line([240,200,120]);d.roundedRect(M,ny-3,CW-qs-10,qs+12,2.5,2.5,'FD');
     txt([120,80,0]);d.setFont('helvetica','bold');d.setFontSize(9);d.text('IMPORTANT',M+5,ny+3);
     d.setFont('helvetica','normal');d.setFontSize(8.6);
-    d.text(d.splitTextToSize('This document is a booking confirmation receipt. It confirms that your service has been booked. It is not proof of payment. Please refer to the payment status shown above.',CW-qs-22),M+5,ny+9);
+    d.text(d.splitTextToSize('This document is a booking confirmation receipt. It confirms that your service has been booked. It is not proof of payment. Please refer to the amount paid and balance shown above.',CW-qs-22),M+5,ny+9);
     d.text(d.splitTextToSize('Verify this booking by scanning the code, or visit: '+verifyUrl(b).replace(/^https?:\/\//,''),CW-qs-22),M+5,ny+(qs>30?24:20));
     /* footer */
     fill(br.dark);d.rect(0,277,W,20,'F');
@@ -1081,7 +1081,7 @@ tr.sk-row td,.sk-row.state-row{color:transparent!important;-webkit-text-fill-col
   function waText(b){var id=coId(b),n=(COCACHE[id]&&COCACHE[id].name)||BRAND[id].name;
     var when=fDate(b.serviceDate)+(b.serviceTime?' at '+fTime(b.serviceTime):'');
     return 'Hello '+(String(b.clientName||'').trim().split(/\s+/)[0]||'')+', thank you for booking with '+n+'. Your booking confirmation receipt *'+b.receiptNo+'* for '+(b.serviceRequired||'your service')+' on *'+when+'* is attached.\n\n'
-      +'Payment status: *'+payStatus(b)+'*\n\n'
+      +'Status: *'+(b.status||'Pending')+'*\n\n'
       +'*Note:* this is a booking confirmation, not proof of payment.\n\n'
       +'*Verify:* '+verifyUrl(b);}
 
